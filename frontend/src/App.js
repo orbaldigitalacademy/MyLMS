@@ -118,6 +118,7 @@ function AppRoutes() {
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/testimonials" element={<TestimonialPage />} />
       <Route path="/verify/:certificateId" element={<CertificateVerificationPage />} />
+      <Route path="/verify" element={<CertificateVerificationPage />} />
       <Route path="/alumni/directory" element={<AlumniDirectoryPage />}/>
 
       {/* Payment Route - requires auth */}
