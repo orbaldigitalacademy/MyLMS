@@ -120,11 +120,11 @@ export default function AlumniDirectoryPage() {
       ====================================== */}
 
       <header className="border-b-4 border-[#D4AF37]
-                         bg-[#304500] px-6 py-10
-                         md:py-14 text-white">
+                   bg-[#304500] px-6 py-4
+                   md:py-5 text-white">
 
         <div className="mx-auto max-w-7xl">
-
+      
           <Link
             to="/"
             className="inline-flex items-center gap-2
@@ -132,46 +132,42 @@ export default function AlumniDirectoryPage() {
                        text-[#E9CA65]
                        transition hover:text-white"
           >
-
             <ArrowLeft className="h-4 w-4" />
-
+      
             Orbal Digital Academy
-
+      
           </Link>
-
-          <div className="mt-6 flex items-center gap-4">
-
-            <div className="rounded-xl
-                            bg-white/10 p-3">
-
-              <Users
-                className="h-9 w-9 text-[#E9CA65]"
-              />
-
+      
+          <div className="mt-3 flex items-center gap-3">
+      
+            <div className="rounded-lg bg-white/10 p-2">
+      
+              <Users className="h-7 w-7 text-[#E9CA65]" />
+      
             </div>
-
-            <h1 className="text-3xl md:text-4xl
+      
+            <h1 className="text-2xl md:text-3xl
                            font-bold text-white">
-
+      
               Alumni Directory
-
+      
             </h1>
-
+      
           </div>
-
-          <p className="mt-4 text-base md:text-lg
+      
+          <p className="mt-2 text-sm md:text-base
                         text-[#F3EDD8]">
-
+      
             Connect with graduates of Orbal Digital Academy.
-
+      
           </p>
-
-          <div className="mt-5 h-1 w-24 rounded-full
+      
+          <div className="mt-3 h-1 w-20 rounded-full
                           bg-[#D4AF37]"
           />
-
+      
         </div>
-
+      
       </header>
 
       {/* =====================================
