@@ -48,7 +48,6 @@ export default function CertificateVerificationPage() {
 
   useEffect(() => {
 
-    // Do not verify if no certificate ID is provided
     if (!certificateId) {
       setLoading(false);
       setCertificate(null);
@@ -78,15 +77,11 @@ export default function CertificateVerificationPage() {
         if (!active) return;
 
         if (response.data.valid) {
-
           setCertificate(response.data);
-
         } else {
-
           setError(
             "This certificate could not be verified."
           );
-
         }
 
       } catch (err) {
@@ -123,350 +118,466 @@ export default function CertificateVerificationPage() {
 
   return (
 
-    <div className="min-h-screen bg-slate-100 px-4 py-12">
+    <div className="min-h-screen bg-[#F5F3F0] px-4 py-12">
 
-      <div className="mx-auto max-w-2xl rounded-2xl bg-white p-6 md:p-8 shadow-lg">
+      <div className="mx-auto max-w-2xl overflow-hidden
+                      rounded-2xl bg-white shadow-xl
+                      border border-[#E5DFD0]">
 
-        {/* PAGE HEADER */}
+        {/* GOLD TOP BORDER */}
 
-        <h1 className="text-center text-2xl font-bold text-blue-900">
+        <div className="h-2 bg-gradient-to-r
+                        from-[#304500]
+                        via-[#D4AF37]
+                        to-[#304500]"
+        />
 
-          ORBAL DIGITAL ACADEMY
+        <div className="p-6 md:p-10">
 
-        </h1>
+          {/* PAGE HEADER */}
 
-        <p className="mt-2 text-center text-slate-500">
+          <h1 className="text-center text-2xl md:text-3xl
+                         font-bold text-[#304500]">
 
-          Certificate Verification Portal
+            ORBAL DIGITAL ACADEMY
 
-        </p>
+          </h1>
 
-        {/* =====================================
-            STATE 1: NO CERTIFICATE ID
-        ====================================== */}
+          <p className="mt-2 text-center text-[#756B60]">
 
-        {!certificateId ? (
+            Certificate Verification Portal
 
-          <div className="mt-10">
+          </p>
 
-            <div className="flex flex-col items-center">
+          <div className="mx-auto mt-5 h-1 w-24
+                          rounded-full bg-[#D4AF37]"
+          />
 
-              <div className="rounded-full bg-blue-50 p-5">
+          {/* =====================================
+              STATE 1: NO CERTIFICATE ID
+          ====================================== */}
 
-                <ShieldCheck
-                  size={55}
-                  className="text-blue-900"
-                />
+          {!certificateId ? (
 
-              </div>
+            <div className="mt-10">
 
-              <h2 className="mt-5 text-2xl font-bold text-blue-900">
+              <div className="flex flex-col items-center">
 
-                Verify a Certificate
+                <div className="rounded-full
+                                bg-[#F8F1D8] p-5">
 
-              </h2>
+                  <ShieldCheck
+                    size={55}
+                    className="text-[#304500]"
+                  />
 
-              <p className="mt-3 max-w-md text-center text-slate-600">
+                </div>
 
-                Enter the unique Certificate ID printed on
-                your certificate to confirm its authenticity.
+                <h2 className="mt-5 text-2xl md:text-3xl
+                               font-bold text-[#304500]">
 
-              </p>
+                  Verify a Certificate
 
-            </div>
+                </h2>
 
-            {/* VERIFICATION FORM */}
+                <p className="mt-3 max-w-md text-center
+                              text-[#756B60]">
 
-            <form
-              onSubmit={handleVerify}
-              className="mx-auto mt-8 max-w-md"
-            >
-
-              <label
-                htmlFor="certificate-input"
-                className="mb-2 block font-medium text-slate-700"
-              >
-
-                Certificate ID
-
-              </label>
-
-              <input
-                id="certificate-input"
-                type="text"
-                value={inputId}
-                onChange={(e) =>
-                  setInputId(e.target.value.toUpperCase())
-                }
-                placeholder="e.g. ODA-XXXXXXXXXXXX"
-                required
-                autoComplete="off"
-                className="w-full rounded-lg border
-                           border-slate-300 px-4 py-3
-                           text-slate-900 uppercase
-                           focus:border-blue-600
-                           focus:outline-none
-                           focus:ring-2
-                           focus:ring-blue-200"
-              />
-
-              <button
-                type="submit"
-                disabled={!inputId.trim()}
-                className="mt-4 flex w-full items-center
-                           justify-center gap-2 rounded-lg
-                           bg-blue-900 px-6 py-3
-                           font-semibold text-white
-                           transition hover:bg-blue-800
-                           disabled:cursor-not-allowed
-                           disabled:opacity-50"
-              >
-
-                <Search className="h-5 w-5" />
-
-                Verify Certificate
-
-              </button>
-
-            </form>
-
-            <p className="mt-5 text-center text-sm text-slate-500">
-
-              You can find your unique Certificate ID
-              on your issued certificate.
-
-            </p>
-
-          </div>
-
-        ) : loading || verifiedId !== certificateId ? (
-
-          /* =====================================
-              STATE 2: LOADING
-          ====================================== */
-
-          <div className="mt-12 flex flex-col items-center gap-3">
-
-            <Loader2 className="h-10 w-10 animate-spin text-blue-700" />
-
-            <p className="text-slate-600">
-
-              Verifying certificate...
-
-            </p>
-
-          </div>
-
-        ) : certificate ? (
-
-          /* =====================================
-              STATE 3: SUCCESSFUL VERIFICATION
-          ====================================== */
-
-          <div className="mt-10">
-
-            <div className="flex flex-col items-center text-green-700">
-
-              <BadgeCheck size={55} />
-
-              <h2 className="mt-3 text-xl font-bold">
-
-                Certificate Verified
-
-              </h2>
-
-              <p className="mt-2 text-center text-sm">
-
-                This certificate has been successfully
-                authenticated.
-
-              </p>
-
-            </div>
-
-            {/* CERTIFICATE INFORMATION */}
-
-            <div className="mt-8 space-y-4 rounded-xl bg-slate-50 p-6">
-
-              <p>
-
-                <strong>Student:</strong>{" "}
-
-                {certificate.student_name}
-
-              </p>
-
-              <p>
-
-                <strong>Course:</strong>{" "}
-
-                {certificate.course_title}
-
-              </p>
-
-              <p>
-
-                <strong>Certificate ID:</strong>{" "}
-
-                <span className="break-all">
-
-                  {certificate.certificate_id}
-
-                </span>
-
-              </p>
-
-              <p>
-
-                <strong>Date Awarded:</strong>{" "}
-
-                {certificate.issued_at
-                  ? new Date(
-                      certificate.issued_at
-                    ).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "Not available"}
-
-              </p>
-
-              <p>
-
-                <strong>Issued By:</strong>{" "}
-
-                Orbal Digital Academy
-
-              </p>
-
-              <div className="border-t border-slate-200 pt-4">
-
-                <p className="flex items-center gap-2 font-semibold text-green-700">
-
-                  <ShieldCheck className="h-5 w-5" />
-
-                  Status: Verified
+                  Enter the unique Certificate ID printed
+                  on your certificate to confirm its
+                  authenticity.
 
                 </p>
 
               </div>
 
+              {/* VERIFICATION FORM */}
+
+              <form
+                onSubmit={handleVerify}
+                className="mx-auto mt-8 max-w-md"
+              >
+
+                <label
+                  htmlFor="certificate-input"
+                  className="mb-2 block font-medium
+                             text-[#304500]"
+                >
+
+                  Certificate ID
+
+                </label>
+
+                <input
+                  id="certificate-input"
+                  type="text"
+                  value={inputId}
+                  onChange={(e) =>
+                    setInputId(e.target.value.toUpperCase())
+                  }
+                  placeholder="e.g. ODA-XXXXXXXXXXXX"
+                  required
+                  autoComplete="off"
+                  className="w-full rounded-lg border
+                             border-[#D8CDAF]
+                             bg-[#FDFCF9]
+                             px-4 py-3
+                             text-[#304500]
+                             uppercase
+                             placeholder:text-[#9A9286]
+                             focus:border-[#D4AF37]
+                             focus:outline-none
+                             focus:ring-2
+                             focus:ring-[#D4AF37]/30"
+                />
+
+                <button
+                  type="submit"
+                  disabled={!inputId.trim()}
+                  className="mt-4 flex w-full items-center
+                             justify-center gap-2
+                             rounded-lg
+                             bg-[#D4AF37]
+                             px-6 py-3
+                             font-semibold
+                             text-[#243300]
+                             shadow-sm
+                             transition
+                             hover:bg-[#C5A028]
+                             disabled:cursor-not-allowed
+                             disabled:opacity-50"
+                >
+
+                  <Search className="h-5 w-5" />
+
+                  Verify Certificate
+
+                </button>
+
+              </form>
+
+              <p className="mt-5 text-center text-sm
+                            text-[#756B60]">
+
+                You can find your unique Certificate ID
+                on your issued certificate.
+
+              </p>
+
+              <div className="mt-6 flex items-center
+                              justify-center gap-2
+                              text-sm text-[#304500]">
+
+                <ShieldCheck className="h-4 w-4" />
+
+                Secure Certificate Authentication
+
+              </div>
+
             </div>
 
-            {/* VERIFY ANOTHER CERTIFICATE */}
+          ) : loading || verifiedId !== certificateId ? (
 
-            <div className="mt-8 flex justify-center">
+            /* =====================================
+                STATE 2: LOADING
+            ====================================== */
+
+            <div className="mt-12 flex flex-col
+                            items-center gap-3">
+
+              <Loader2 className="h-10 w-10
+                                  animate-spin
+                                  text-[#D4AF37]"
+              />
+
+              <p className="text-[#756B60]">
+
+                Verifying certificate...
+
+              </p>
+
+            </div>
+
+          ) : certificate ? (
+
+            /* =====================================
+                STATE 3: SUCCESSFUL VERIFICATION
+            ====================================== */
+
+            <div className="mt-10">
+
+              <div className="flex flex-col items-center">
+
+                <div className="rounded-full
+                                bg-[#F0F5E6] p-5">
+
+                  <BadgeCheck
+                    size={60}
+                    className="text-[#304500]"
+                  />
+
+                </div>
+
+                <h2 className="mt-4 text-2xl font-bold
+                               text-[#304500]">
+
+                  Certificate Verified
+
+                </h2>
+
+                <p className="mt-2 text-center
+                              text-sm text-[#756B60]">
+
+                  This certificate has been successfully
+                  authenticated.
+
+                </p>
+
+              </div>
+
+              {/* CERTIFICATE INFORMATION */}
+
+              <div className="mt-8 space-y-4
+                              rounded-xl
+                              border border-[#E5DFD0]
+                              bg-[#FAF8F1] p-6
+                              text-[#4B453C]">
+
+                <p>
+
+                  <strong className="text-[#304500]">
+                    Student:
+                  </strong>{" "}
+
+                  {certificate.student_name}
+
+                </p>
+
+                <p>
+
+                  <strong className="text-[#304500]">
+                    Course:
+                  </strong>{" "}
+
+                  {certificate.course_title}
+
+                </p>
+
+                <p>
+
+                  <strong className="text-[#304500]">
+                    Certificate ID:
+                  </strong>{" "}
+
+                  <span className="break-all">
+                    {certificate.certificate_id}
+                  </span>
+
+                </p>
+
+                <p>
+
+                  <strong className="text-[#304500]">
+                    Date Awarded:
+                  </strong>{" "}
+
+                  {certificate.issued_at
+                    ? new Date(
+                        certificate.issued_at
+                      ).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })
+                    : "Not available"}
+
+                </p>
+
+                <p>
+
+                  <strong className="text-[#304500]">
+                    Issued By:
+                  </strong>{" "}
+
+                  Orbal Digital Academy
+
+                </p>
+
+                {/* VERIFICATION STATUS */}
+
+                <div className="border-t
+                                border-[#D8CDAF] pt-4">
+
+                  <div className="inline-flex items-center
+                                  gap-2 rounded-full
+                                  bg-[#E7EED9]
+                                  px-4 py-2
+                                  font-semibold
+                                  text-[#304500]">
+
+                    <ShieldCheck className="h-5 w-5" />
+
+                    Status: Verified
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* VERIFY ANOTHER CERTIFICATE */}
+
+              <div className="mt-8 flex justify-center">
+
+                <Link
+                  to="/verify"
+                  className="inline-flex items-center
+                             justify-center gap-2
+                             rounded-lg
+                             bg-[#D4AF37]
+                             px-6 py-3
+                             font-semibold
+                             text-[#243300]
+                             transition
+                             hover:bg-[#C5A028]"
+                >
+
+                  <Search className="h-4 w-4" />
+
+                  Verify Another Certificate
+
+                </Link>
+
+              </div>
+
+            </div>
+
+          ) : (
+
+            /* =====================================
+                STATE 4: UNSUCCESSFUL VERIFICATION
+            ====================================== */
+
+            <div className="mt-12 flex flex-col
+                            items-center">
+
+              <div className="rounded-full bg-red-50 p-5">
+
+                <ShieldX
+                  size={55}
+                  className="text-red-700"
+                />
+
+              </div>
+
+              <h2 className="mt-4 text-center
+                             text-xl font-bold
+                             text-red-700">
+
+                Verification Unsuccessful
+
+              </h2>
+
+              <p className="mt-3 text-center text-red-700">
+
+                {error}
+
+              </p>
+
+              <div className="mt-5 rounded-lg
+                              border border-[#E5DFD0]
+                              bg-[#FAF8F1]
+                              px-5 py-3 text-center">
+
+                <p className="text-sm text-[#756B60]">
+
+                  Certificate ID Entered
+
+                </p>
+
+                <p className="break-all font-semibold
+                              text-[#304500]">
+
+                  {certificateId}
+
+                </p>
+
+              </div>
+
+              <p className="mt-5 max-w-md text-center
+                            text-sm text-[#756B60]">
+
+                Please confirm that you entered the
+                correct Certificate ID and try again.
+
+              </p>
 
               <Link
                 to="/verify"
-                className="inline-flex items-center
-                           justify-center gap-2 rounded-lg
-                           bg-blue-900 px-6 py-3
-                           font-medium text-white
-                           transition hover:bg-blue-800"
+                className="mt-6 inline-flex items-center
+                           justify-center gap-2
+                           rounded-lg bg-[#D4AF37]
+                           px-6 py-3
+                           font-semibold
+                           text-[#243300]
+                           transition
+                           hover:bg-[#C5A028]"
               >
 
                 <Search className="h-4 w-4" />
 
-                Verify Another Certificate
+                Try Again
 
               </Link>
 
             </div>
 
-          </div>
+          )}
 
-        ) : (
+          {/* BACK TO HOMEPAGE */}
 
-          /* =====================================
-              STATE 4: UNSUCCESSFUL VERIFICATION
-          ====================================== */
-
-          <div className="mt-12 flex flex-col items-center text-red-700">
-
-            <ShieldX size={55} />
-
-            <h2 className="mt-3 text-center text-xl font-bold">
-
-              Verification Unsuccessful
-
-            </h2>
-
-            <p className="mt-3 text-center">
-
-              {error}
-
-            </p>
-
-            <div className="mt-5 rounded-lg bg-slate-100 px-5 py-3 text-center">
-
-              <p className="text-sm text-slate-500">
-
-                Certificate ID Entered
-
-              </p>
-
-              <p className="break-all font-semibold text-slate-800">
-
-                {certificateId}
-
-              </p>
-
-            </div>
-
-            <p className="mt-5 max-w-md text-center text-sm text-slate-600">
-
-              Please confirm that you entered the correct
-              Certificate ID and try again.
-
-            </p>
+          <div className="mt-8 flex justify-center">
 
             <Link
-              to="/verify"
-              className="mt-6 inline-flex items-center
-                         justify-center gap-2 rounded-lg
-                         bg-blue-900 px-6 py-3
-                         font-medium text-white
-                         transition hover:bg-blue-800"
+              to="/"
+              className="inline-flex items-center gap-2
+                         text-sm font-medium
+                         text-[#304500]
+                         hover:text-[#8A6D13]
+                         hover:underline"
             >
 
-              <Search className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" />
 
-              Try Again
+              Back to Homepage
 
             </Link>
 
           </div>
 
-        )}
+          {/* PAGE FOOTER */}
 
-        {/* BACK TO HOMEPAGE */}
+          <div className="mt-8 border-t
+                          border-[#E5DFD0] pt-6">
 
-        <div className="mt-8 flex justify-center">
+            <p className="text-center text-xs
+                          text-[#756B60]">
 
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2
-                       text-sm font-medium text-blue-900
-                       hover:underline"
-          >
+              © {new Date().getFullYear()}
+              {" "}Orbal Digital Academy
 
-            <ArrowLeft className="h-4 w-4" />
+            </p>
 
-            Back to Homepage
+            <p className="mt-1 text-center text-xs
+                          text-[#756B60]">
 
-          </Link>
+              Certificate Authentication Portal
+
+            </p>
+
+          </div>
 
         </div>
-
-        {/* PAGE FOOTER */}
-
-        <p className="mt-10 text-center text-xs text-slate-400">
-
-          © Orbal Digital Academy — Certificate Authentication
-
-        </p>
 
       </div>
 
