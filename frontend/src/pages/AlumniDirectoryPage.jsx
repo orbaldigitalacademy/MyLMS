@@ -119,7 +119,7 @@ export default function AlumniDirectoryPage() {
           PAGE HEADER
       ====================================== */}
 
-      <header className="border-b-4 border-[#D4AF37]
+     <header className="border-b-4 border-[#D4AF37]
                    bg-[#304500] px-6 py-4
                    md:py-5 text-white">
 
