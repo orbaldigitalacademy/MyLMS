@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button } from './ui/button';
-import { Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react';
+import { Menu, X, User, LogOut, LayoutDashboard, ShieldCheck } from 'lucide-react';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +24,9 @@ const Navbar = () => {
     { to: '/contact', label: 'Contact' },
     { to: '/testimonials', label: 'Testimonials' },
     { to: '/alumni/directory', label: 'Alumni Directory'},
+    { to: '/verify', label: 'Verify Certificate', icon: ShieldCheck }, 
   ];
+  
 
   const isActive = (path) => location.pathname === path;
 
