@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -615,6 +615,9 @@ export default function PaymentPage() {
   const [course, setCourse] = useState(null);
   const [settings, setSettings] = useState({ banks: [], payment_links: [] });
 
+  const [paystack, setPaystack] = useState(null);
+  const [startingCheckout, setStartingCheckout] = useState(false);
+  const checkoutLock = useRef(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -640,11 +643,13 @@ export default function PaymentPage() {
     try {
       setError(null);
       setLoading(true);
-      const [courseRes, bankRes] = await Promise.all([
+      const [courseRes, bankRes, configRes] = await Promise.all([
         coursesAPI.getOne(courseId),
         settingsAPI.getBankDetails(),
+        paymentsAPI.getConfig().catch(() => null),
       ]);
       setCourse(courseRes.data);
+      setPaystack(configRes?.data || null);
 
       const data = bankRes.data || {};
       const banks = Array.isArray(data.banks)
@@ -760,9 +765,32 @@ export default function PaymentPage() {
     }
   };
 
+  const paystackAvailable = Boolean(paystack?.configured && paystack?.enabled !== false && Number(course?.price) > 0);
+
+  const handlePaystack = async () => {
+    if (checkoutLock.current || !paystackAvailable) return;
+    checkoutLock.current = true;
+    setStartingCheckout(true);
+    try {
+      const { data } = await paymentsAPI.initialize({
+        course_id: courseId,
+        callback_url: `${window.location.origin}/payment/callback`,
+      });
+      const url = new URL(data.authorization_url);
+      if (url.protocol !== "https:" || url.hostname !== "checkout.paystack.com") {
+        throw new Error("Invalid Paystack checkout URL");
+      }
+      window.location.assign(url.href);
+    } catch (err) {
+      toast.error(errorMessage(err, "Unable to start payment"));
+      checkoutLock.current = false;
+      setStartingCheckout(false);
+    }
+  };
+
   const banksConfigured = settings.banks.length > 0;
   const linksConfigured = settings.payment_links.length > 0;
-  const noPaymentMethods = !loading && !banksConfigured && !linksConfigured;
+  const noPaymentMethods = !loading && !banksConfigured && !linksConfigured && !paystackAvailable;
 
   /* ---------- Render ---------- */
   return (
@@ -792,8 +820,7 @@ export default function PaymentPage() {
                 Complete your payment
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                Choose a payment method and upload your proof to unlock the
-                course.
+                Pay securely online or submit proof of a manual bank transfer.
               </p>
             </div>
           </div>
@@ -850,6 +877,24 @@ export default function PaymentPage() {
               fx={fx}
               fxLoading={fxLoading}
             />
+            {paystackAvailable && (
+              <Card className="border-primary/30">
+                <CardHeader>
+                  <SectionHeading icon={CreditCard} title="Pay with Paystack"
+                    description="Secure online checkout and automatic course activation after verification." />
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {paystack.mode === "test" && <Badge variant="outline">Test mode — no real payment</Badge>}
+                  <p className="text-sm">Amount charged in NGN: <strong>{new Intl.NumberFormat("en-NG", {style: "currency", currency: "NGN"}).format(course.price)}</strong></p>
+                  <Button className="w-full" size="lg" onClick={handlePaystack}
+                    disabled={loading || startingCheckout || submitting || uploading}>
+                    {startingCheckout ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
+                    {startingCheckout ? "Opening checkout…" : "Pay Now with Paystack"}
+                  </Button>
+                  <p className="text-xs text-muted-foreground">No receipt upload is required for integrated Paystack payments. Do not pay again if your bank has already debited you.</p>
+                </CardContent>
+              </Card>
+            )}
             <BankAccountsCard banks={settings.banks} loading={loading} />
             <PaymentLinksCard
               links={settings.payment_links}
@@ -872,15 +917,14 @@ export default function PaymentPage() {
                 onFileSelect={handleFileSelect}
                 onClear={handleClearProof}
                 onSubmit={handleSubmit}
-                submitting={submitting}
+                submitting={submitting || startingCheckout}
               />
             </div>
           </div>
         </div>
 
         <footer className="mt-10 pt-4 text-center text-xs text-muted-foreground">
-          Payments are reviewed manually. You&apos;ll receive an email
-          confirmation once approved.
+          Manual transfers require admin review. Paystack payments are verified automatically.
         </footer>
       </div>
 
