@@ -48,7 +48,15 @@ const AdminPayments = () => {
       filter === 'all' ? null : filter
     );
 
-    setPayments(response.data);
+    setPayments(response.data.map(p => ({
+      ...p,
+      course_price: p.amount ?? p.course_price,
+      created_at: p.submitted_at ?? p.created_at,
+      proof_url: p.payment_proof_url ?? p.proof_url,
+      admin_note: p.remarks ?? p.admin_note,
+      user_name: p.student_name ?? p.user_name,
+      user_email: p.student_email ?? p.user_email,
+    })));
   } catch (error) {
     console.error('Failed to fetch payments:', error);
     toast.error('Failed to load payments');
@@ -57,6 +65,7 @@ const AdminPayments = () => {
   }
 }, [filter]);
   const formatPrice = (price) => {
+    if (price == null || !Number.isFinite(Number(price))) return '—';
     return new Intl.NumberFormat('en-NG', {
       style: 'currency',
       currency: 'NGN',
@@ -69,6 +78,7 @@ const AdminPayments = () => {
 }, [fetchPayments]);
 
   const formatDate = (dateString) => {
+    if (!dateString || Number.isNaN(new Date(dateString).getTime())) return '—';
     return new Date(dateString).toLocaleDateString('en-NG', {
       year: 'numeric',
       month: 'short',
@@ -82,6 +92,9 @@ const AdminPayments = () => {
     const styles = {
       pending: 'badge-pending',
       approved: 'badge-approved',
+      success: 'badge-approved',
+      failed: 'badge-rejected',
+      abandoned: 'badge-pending',
       rejected: 'badge-rejected'
     };
     return <Badge className={styles[status] || ''}>{status}</Badge>;
@@ -105,7 +118,7 @@ const AdminPayments = () => {
   };
 
   const handleApprove = async () => {
-    if (!selectedPayment) return;
+    if (!selectedPayment || selectedPayment.payment_method !== 'bank_transfer' || selectedPayment.status !== 'pending') return;
     setProcessing(true);
     try {
       await paymentsAPI.approve(selectedPayment.id, adminNote || undefined);
@@ -120,7 +133,7 @@ const AdminPayments = () => {
   };
 
   const handleReject = async () => {
-    if (!selectedPayment) return;
+    if (!selectedPayment || selectedPayment.payment_method !== 'bank_transfer' || selectedPayment.status !== 'pending') return;
     setProcessing(true);
     try {
       await paymentsAPI.reject(selectedPayment.id, adminNote || undefined);
@@ -134,7 +147,7 @@ const AdminPayments = () => {
     }
   };
 
-  const pendingCount = payments.filter(p => p.status === 'pending').length;
+  const pendingCount = payments.filter(p => p.status === 'pending' && p.payment_method === 'bank_transfer').length;
 
   return (
     <div className="min-h-screen bg-background">
@@ -143,7 +156,7 @@ const AdminPayments = () => {
       <main className="ml-64 p-8" data-testid="admin-payments">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="font-serif text-3xl font-bold text-secondary">Payment Approvals</h1>
+            <h1 className="font-serif text-3xl font-bold text-secondary">Payment Management</h1>
             <p className="text-muted-foreground mt-1">
               {pendingCount > 0 ? `${pendingCount} payment(s) pending approval` : 'Verify and approve student payments'}
             </p>
@@ -158,6 +171,8 @@ const AdminPayments = () => {
               <SelectItem value="pending">Pending</SelectItem>
               <SelectItem value="success">Approved</SelectItem>
               <SelectItem value="rejected">Rejected</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
+              <SelectItem value="abandoned">Abandoned</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -187,6 +202,7 @@ const AdminPayments = () => {
                       <div className="flex items-center gap-2">
                         <h3 className="font-medium text-secondary">{payment.user_name}</h3>
                         {getStatusBadge(payment.status)}
+                        <Badge variant="outline">{payment.payment_method === "paystack" ? "Paystack" : payment.payment_method === "bank_transfer" ? "Bank transfer" : "Unknown method"}</Badge>
                       </div>
                       <p className="text-sm text-muted-foreground">{payment.user_email}</p>
                       <p className="text-sm text-muted-foreground">{payment.course_title}</p>
@@ -252,6 +268,8 @@ const AdminPayments = () => {
                 </div>
 
                 <div>
+                  <p className="text-sm text-muted-foreground">Method: {selectedPayment.payment_method || "Unknown"}</p>
+                  {selectedPayment.reference && <p className="text-xs break-all">Reference: {selectedPayment.reference}</p>}
                   <p className="text-sm text-muted-foreground mb-2">Payment Proof</p>
                   {selectedPayment.proof_url ? (
                     <div className="space-y-2">
@@ -277,7 +295,7 @@ const AdminPayments = () => {
                       </a>
                     </div>
                   ) : (
-                    <p className="text-muted-foreground">No proof uploaded</p>
+                    <p className="text-muted-foreground">{selectedPayment.payment_method === "paystack" ? "Not required for Paystack" : "No proof uploaded"}</p>
                   )}
                 </div>
 
@@ -286,7 +304,7 @@ const AdminPayments = () => {
                   <p>{formatDate(selectedPayment.created_at)}</p>
                 </div>
 
-                {selectedPayment.status === 'pending' && (
+                {selectedPayment.status === 'pending' && selectedPayment.payment_method === 'bank_transfer' && (
                   <>
                     <div>
                       <p className="text-sm text-muted-foreground mb-2">Admin Note (optional)</p>
