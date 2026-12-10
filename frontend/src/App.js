@@ -13,6 +13,7 @@ import ContactPage from './pages/ContactPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import PaymentPage from './pages/PaymentPage';
+import PaymentCallback from './pages/PaymentCallback';
 import TestimonialPage from "./pages/TestimonialPage";
 import ProfilePage from "./pages/ProfilePage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
@@ -121,8 +122,23 @@ function AppRoutes() {
       <Route path="/verify" element={<CertificateVerificationPage />} />
       <Route path="/alumni/directory" element={<AlumniDirectoryPage />}/>
 
-      {/* Payment Route - requires auth */}
-      <Route path="/payment/:courseId" element={<ProtectedRoute><PaymentPage /></ProtectedRoute> } />
+      {/* Paystack Payment Callback */}
+
+      <Route
+        path="/payment/callback"
+        element={<PaymentCallback />}
+      />
+      
+      {/* Payment Page - requires authentication */}
+      
+      <Route
+        path="/payment/:courseId"
+        element={
+          <ProtectedRoute>
+            <PaymentPage />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Student Routes */}
       <Route path="/dashboard" element={<StudentRoute><StudentDashboard /></StudentRoute>} />
