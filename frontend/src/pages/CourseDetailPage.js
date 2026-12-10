@@ -369,7 +369,7 @@ const SectionHeading = ({ eyebrow, title, subtitle, align = 'center', light = fa
 );
 
 /* ----------------------------- Reusable CTA -------------------------------- */
-const EnrollCTA = ({ hasAccess, enrollment, course, onEnroll, variant = 'inline' }) => {
+const EnrollCTA = ({ hasAccess, course, onEnroll, variant = 'inline' }) => {
   if (hasAccess) {
     return (
       <Link to={`/dashboard/learn/${course.id}`}>
@@ -382,21 +382,6 @@ const EnrollCTA = ({ hasAccess, enrollment, course, onEnroll, variant = 'inline'
           Start Learning
         </Button>
       </Link>
-    );
-  }
-  if (enrollment) {
-    return (
-      <Badge
-        className={`text-sm px-4 py-2 ${
-          enrollment.payment_status === 'pending'
-            ? 'badge-pending'
-            : enrollment.payment_status === 'rejected'
-            ? 'badge-rejected'
-            : ''
-        }`}
-      >
-        Payment {enrollment.payment_status}
-      </Badge>
     );
   }
   return (
