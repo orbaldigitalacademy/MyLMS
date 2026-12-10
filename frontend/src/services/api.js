@@ -126,13 +126,32 @@ export const lessonsAPI = {
 // ==========================
 // PAYMENTS API
 // ==========================
+
 export const paymentsAPI = {
+
+  // Paystack configuration
+  getConfig: () =>
+    api.get("/payments/config"),
+
+  // Initialize Paystack checkout
+  initialize: (data) =>
+    api.post("/payments/initialize", data),
+
+  // Verify Paystack transaction
+  verify: (reference) =>
+    api.get(
+      `/payments/verify/${encodeURIComponent(reference)}`
+    ),
+
+  // Manual bank transfer
   submit: (data) =>
     api.post("/payments/submit", data),
 
+  // Student payment history
   getMy: () =>
     api.get("/payments/me"),
 
+  // Admin payment history
   getAll: (status) =>
     api.get("/admin/payments", {
       params: status ? { status } : {},
