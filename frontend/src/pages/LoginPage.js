@@ -20,12 +20,10 @@ const LoginPage = () => {
   const location = useLocation();
 
   // Destination requested before login
-  const from =
-    typeof location.state?.from === 'string' &&
-    location.state.from.startsWith('/') &&
-    !location.state.from.startsWith('//')
-      ? location.state.from
-      : '/dashboard';
+  const requested = location.state?.from || new URLSearchParams(location.search).get('next');
+  const from = typeof requested === 'string' && requested.startsWith('/') &&
+    !requested.startsWith('//') && !requested.includes('\\') &&
+    !/[\u0000-\u001f]/.test(requested) ? requested : '/dashboard';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -160,7 +158,7 @@ const LoginPage = () => {
 
             <div className="mt-6 text-center text-sm">
               <span className="text-muted-foreground">Don't have an account? </span>
-              <Link to="/register" className="text-primary font-medium hover:underline">
+              <Link to={`/register?next=${encodeURIComponent(from)}`} className="text-primary font-medium hover:underline">
                 Register
               </Link>
             </div>
