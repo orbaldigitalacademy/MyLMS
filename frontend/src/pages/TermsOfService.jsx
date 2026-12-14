@@ -17,8 +17,47 @@ export default function TermsOfService() {
       <PolicySection title="4. Fees, discounts and payments">
         <p>The applicable fee is the fee displayed in the authorized checkout or valid personalized offer. Discounts are individual, subject to stated terms and expiry, and are not transferable. Payments must be made using authorized payment methods; course access is granted only after payment verification or authorized complimentary enrollment. Do not pay twice when a transaction is pending; contact admissions for assistance.</p>
       </PolicySection>
-      <PolicySection title="5. Cancellations and refunds">
-        <p>Any applicable cancellation, rescheduling and refund conditions must be disclosed before payment. Contact us with your payment reference and course details to request assistance. Nothing in these terms removes any refund or consumer rights that apply under law.</p>
+      <PolicySection title="5. Cancellations and Refunds">
+        <p>Orbal Digital Academy understands that circumstances may arise that prevent a student from continuing with a training programme. However, refunds are governed by the following conditions.</p>
+
+        <h3 className="pt-3 font-semibold text-lg text-[#304500]">5.1. General Refund Conditions</h3>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>Students who request a refund before the commencement of training may be eligible for a refund, subject to administrative deductions where applicable.</li>
+          <li>Refund requests submitted after training has commenced will be assessed based on the circumstances of the request, the extent of course access already provided, and services already delivered.</li>
+          <li>Course fees paid for completed training sessions, accessed learning materials, assessments, or other services already provided may not be refundable.</li>
+          <li>Students who voluntarily withdraw from a programme after accessing substantial portions of the training may not qualify for a refund.</li>
+        </ul>
+
+        <h3 className="pt-3 font-semibold text-lg text-[#304500]">5.2. Non-Refundable Circumstances</h3>
+        <p>Refunds will generally not be granted in the following circumstances:</p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>A student changes their mind after the programme has commenced.</li>
+          <li>A student fails to attend classes without formally notifying the Academy.</li>
+          <li>A student fails to complete assignments or assessments.</li>
+          <li>A student is unable to continue due to personal scheduling conflicts.</li>
+          <li>A student violates Academy policies and is suspended or expelled.</li>
+          <li>A student fails to utilise the learning resources made available to them.</li>
+        </ul>
+
+        <h3 className="pt-3 font-semibold text-lg text-[#304500]">5.3. Academy-Initiated Cancellation</h3>
+        <p>Where the Academy cancels a programme without providing a reasonable alternative, affected students will be eligible for an appropriate refund of fees paid for the undelivered training.</p>
+
+        <h3 className="pt-3 font-semibold text-lg text-[#304500]">5.4. Refund Requests</h3>
+        <p>All refund requests must be submitted formally through the Academy's official email address: <a className="underline" href={`mailto:${POLICY_EMAIL}`}>{POLICY_EMAIL}</a>.</p>
+        <p>The request must include:</p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>Student's full name.</li>
+          <li>Registered email address.</li>
+          <li>Course enrolled in.</li>
+          <li>Payment details or evidence of payment.</li>
+          <li>Reason for the refund request.</li>
+        </ul>
+
+        <h3 className="pt-3 font-semibold text-lg text-[#304500]">5.5. Refund Processing</h3>
+        <p>Approved refunds will be processed within 7–14 business days after approval, subject to banking and payment processing timelines.</p>
+
+        <p><strong>5.6.</strong> The Academy reserves the right to review refund requests on a case-by-case basis, provided such decisions are consistent with applicable consumer protection laws.</p>
+        <p>Nothing in these terms removes any refund or consumer rights that apply under law.</p>
       </PolicySection>
       <PolicySection title="6. Learning materials and acceptable use">
         <p>Course materials are provided for your personal learning unless another license is expressly granted. Do not share account access, redistribute protected materials without authorization, interfere with the platform, impersonate others, harass users or compromise assessment integrity.</p>
