@@ -10,6 +10,9 @@ import CoursesPage from './pages/CoursesPage';
 import CourseDetailPage from './pages/CourseDetailPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
+import DataDeletion from './pages/DataDeletion';
 import LoginPage from './pages/LoginPage';
 import EnrollmentOfferPage from './pages/EnrollmentOfferPage';
 import RegisterPage from './pages/RegisterPage';
@@ -119,6 +122,9 @@ function AppRoutes() {
       <Route path="/courses/:id" element={<CourseDetailPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/terms-of-service" element={<TermsOfService />} />
+      <Route path="/data-deletion" element={<DataDeletion />} />
       <Route path="/testimonials" element={<TestimonialPage />} />
       <Route path="/verify/:certificateId" element={<CertificateVerificationPage />} />
       <Route path="/verify" element={<CertificateVerificationPage />} />
