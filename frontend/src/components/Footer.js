@@ -109,7 +109,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-primary" />
-                <span className="text-white/70 text-sm">info@orbaldigitals.com</span>
+                <span className="text-white/70 text-sm">info@orbalacademy.com</span>
               </li>
             </ul>
           </div>
@@ -117,7 +117,7 @@ const Footer = () => {
 
         <div className="border-t border-white/10 mt-8 pt-8 text-center">
           <p className="text-white/50 text-sm">
-            © {new Date().getFullYear()} Orbal Digitals. All rights reserved.
+            © {new Date().getFullYear()} Orbal Academy. All rights reserved.
           </p>
         </div>
       </div>
