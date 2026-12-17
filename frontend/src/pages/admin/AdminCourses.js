@@ -89,6 +89,9 @@ const INITIAL_FORM_STATE = {
   class_time: '',
   class_duration: '',
   venue: '',
+  training_mode: '',
+  certificate_title: '',
+  admissions_whatsapp_url: '',
 
   // Curriculum document (PDF / Word)
   curriculum_url: '',
@@ -317,6 +320,9 @@ const AdminCourses = () => {
       class_time: course.class_time || '',
       class_duration: course.class_duration || '',
       venue: course.venue || '',
+      training_mode: course.training_mode || '',
+      certificate_title: course.certificate_title || '',
+      admissions_whatsapp_url: course.admissions_whatsapp_url || '',
 
       curriculum_url: course.curriculum_url || '',
       curriculum_filename:
@@ -584,6 +590,9 @@ const AdminCourses = () => {
       class_time: formData.class_time,
       class_duration: formData.class_duration.trim(),
       venue: formData.venue.trim(),
+      training_mode: formData.training_mode.trim(),
+      certificate_title: formData.certificate_title.trim(),
+      admissions_whatsapp_url: formData.admissions_whatsapp_url.trim(),
 
       // Curriculum document
       curriculum_url: formData.curriculum_url || null,
@@ -869,6 +878,24 @@ const AdminCourses = () => {
                             required
                           />
                         </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-4 rounded-xl border p-4">
+                      <h3 className="font-semibold">Admissions email information</h3>
+                      <p className="text-sm text-muted-foreground">Optional; used by LeadFlow live course emails. These fields are public course information. Never enter a private student group link.</p>
+                      <div className="space-y-2">
+                        <Label htmlFor="training_mode">Training mode</Label>
+                        <Input id="training_mode" maxLength={200} value={formData.training_mode} onChange={e=>setField('training_mode',e.target.value)} placeholder="Live online instructor-led classes" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="certificate_title">Certificate title</Label>
+                        <Input id="certificate_title" maxLength={200} value={formData.certificate_title} onChange={e=>setField('certificate_title',e.target.value)} placeholder="Professional Certificate in ..." />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="admissions_whatsapp_url">Public admissions WhatsApp invite</Label>
+                        <Input id="admissions_whatsapp_url" maxLength={500} type="url" value={formData.admissions_whatsapp_url} onChange={e=>setField('admissions_whatsapp_url',e.target.value)} placeholder="https://chat.whatsapp.com/..." />
+                        <p className="text-xs text-muted-foreground">Leave empty to omit the WhatsApp group button from emails.</p>
                       </div>
                     </div>
 
