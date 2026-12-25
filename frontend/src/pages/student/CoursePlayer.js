@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { LessonReading } from '../../components/StudioLearning';
 import StudentSidebar from '../../components/StudentSidebar';
 import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
-import { coursesAPI, lessonsAPI, enrollmentsAPI } from '../../services/api';
+import { coursesAPI, lessonsAPI, enrollmentsAPI, quizzesAPI } from '../../services/api';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -24,13 +25,23 @@ const CoursePlayer = () => {
   const [hasAccess, setHasAccess] = useState(false);
   const [lessonQuiz, setLessonQuiz] = useState(null);
   const [checkingQuiz, setCheckingQuiz] = useState(false);
+  const selectedLesson = React.useRef(null);
 
   useEffect(() => {
+    let active = true;
     const fetchData = async () => {
+      setLoading(true);
+      setHasAccess(false);
+      setCourse(null);
+      selectedLesson.current = null;
+      setCurrentLesson(null);
+      setLessonQuiz(null);
+      setCompletedLessons([]);
       try {
         // Check access first
         const accessRes = await enrollmentsAPI.checkAccess(courseId);
 
+        if (!active) return;
         if (!accessRes.data.has_access) {
           toast.error('You do not have access to this course');
           navigate('/dashboard/courses');
@@ -46,6 +57,7 @@ const CoursePlayer = () => {
             enrollmentsAPI.getMy(),
           ]);
 
+        if (!active) return;
         setCourse(courseRes.data);
         setLessons(lessonsRes.data);
 
@@ -59,30 +71,35 @@ const CoursePlayer = () => {
 
         // Set first lesson as current
         if (lessonsRes.data.length > 0) {
+          selectedLesson.current = lessonsRes.data[0].id;
           setCurrentLesson(lessonsRes.data[0]);
         }
       } catch (error) {
+        if (!active) return;
         console.error('Failed to fetch course:', error);
         toast.error('Failed to load course');
         navigate('/dashboard/courses');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchData();
+    return () => { active = false; };
   }, [courseId, navigate]);
 
   // Check whether a lesson has a quiz
   const checkLessonQuiz = async (lessonId) => {
+    if (selectedLesson.current !== lessonId) return;
     try {
       setCheckingQuiz(true);
       setLessonQuiz(null);
 
-      const response = await lessonsAPI.getQuiz(lessonId);
+      const response = await quizzesAPI.getByLesson(lessonId);
 
-      setLessonQuiz(response.data);
+      if (selectedLesson.current === lessonId) setLessonQuiz(response.data);
     } catch (error) {
+      if (selectedLesson.current !== lessonId) return;
       // 404 simply means this lesson has no quiz
       if (error.response?.status === 404) {
         setLessonQuiz(null);
@@ -91,13 +108,16 @@ const CoursePlayer = () => {
         setLessonQuiz(null);
       }
     } finally {
-      setCheckingQuiz(false);
+      if (selectedLesson.current === lessonId) setCheckingQuiz(false);
     }
   };
 
   // Handle selecting a lesson
   const handleLessonSelect = async (lesson) => {
+    selectedLesson.current = lesson.id;
+    setCheckingQuiz(false);
     setCurrentLesson(lesson);
+    if (course.studio_managed) window.scrollTo(0, 0);
     setLessonQuiz(null);
 
     // Only check for quiz if the lesson is completed
@@ -141,7 +161,7 @@ const CoursePlayer = () => {
       <div className="min-h-screen bg-background">
         <StudentSidebar />
 
-        <main className="ml-64 p-8 flex items-center justify-center">
+        <main className="lg:ml-64 p-8 flex items-center justify-center">
           <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent" />
         </main>
       </div>
@@ -154,11 +174,13 @@ const CoursePlayer = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <StudentSidebar />
+      {course.studio_managed ? (
+        <div className="hidden lg:block"><StudentSidebar /></div>
+      ) : <StudentSidebar />}
 
-      <main className="ml-64" data-testid="course-player">
+      <main className="lg:ml-64" data-testid="course-player">
         {/* Header */}
-        <div className="bg-secondary p-6">
+        <div className={course.studio_managed ? 'bg-[#102B5B] p-5' : 'bg-secondary p-6'}>
           <Link
             to="/dashboard/courses"
             className="inline-flex items-center text-white/70 hover:text-white mb-4 transition-colors"
@@ -188,9 +210,12 @@ const CoursePlayer = () => {
 
         <div className="grid lg:grid-cols-3 gap-0">
           {/* Video Player */}
-          <div className="lg:col-span-2 p-6">
+          <div className="lg:col-span-2 min-w-0 p-4 sm:p-6">
             {currentLesson ? (
               <div>
+                {course.studio_managed ? (
+                  <LessonReading lesson={currentLesson} />
+                ) : (
                 <div className="video-container bg-black rounded-lg overflow-hidden mb-6">
                   {currentLesson.video_url ? (
                     <video
@@ -214,7 +239,16 @@ const CoursePlayer = () => {
                   )}
                 </div>
 
+                )}
                 {/* Lesson Controls */}
+                {course.studio_managed && (
+                  <div className="flex flex-wrap justify-between my-5 gap-2">
+                    <Button variant="outline" disabled={currentLesson.order <= 1}
+                            onClick={() => handleLessonSelect(lessons[currentLesson.order - 2])}>Previous lesson</Button>
+                    <Button disabled={currentLesson.order >= lessons.length}
+                            onClick={() => handleLessonSelect(lessons[currentLesson.order])}>Next lesson</Button>
+                  </div>
+                )}
                 <div className="flex flex-col items-end gap-3">
                   <div className="flex items-center gap-2">
                     <Checkbox
@@ -298,8 +332,12 @@ const CoursePlayer = () => {
                   currentLesson?.id === lesson.id;
 
                 return (
-                  <button
-                    key={lesson.id}
+                  <React.Fragment key={lesson.id}>
+                  {lesson.module_id && lessons[index-1]?.module_id !== lesson.module_id &&
+                   <h4 className="bg-slate-100 p-4 text-sm font-semibold text-secondary break-words">
+                     Module {lesson.module_number} · {lesson.module_title}
+                   </h4>}
+                  <button aria-current={isCurrent ? 'step' : undefined}
                     type="button"
                     onClick={() => handleLessonSelect(lesson)}
                     className={`w-full text-left p-4 border-b border-border/50 hover:bg-muted/50 transition-colors ${
@@ -343,6 +381,7 @@ const CoursePlayer = () => {
                       )}
                     </div>
                   </button>
+                  </React.Fragment>
                 );
               })}
             </div>
