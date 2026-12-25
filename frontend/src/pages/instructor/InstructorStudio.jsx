@@ -1,3 +1,4 @@
+import ReviewQueue from "./ReviewQueue";
 import React,{useEffect,useState} from 'react';
 import {Link,NavLink,useNavigate,useParams} from 'react-router-dom';
 import {BookOpen,GraduationCap,LayoutDashboard,LogOut,Sparkles,Plus,FileText,ChevronRight} from 'lucide-react';
@@ -34,7 +35,7 @@ export function DraftList(){
   useEffect(()=>{let active=true;studioAPI.drafts(skip).then(r=>{if(active)setData(r.data);}).catch(e=>{if(active)setError(errorText(e));});return()=>{active=false;};},[skip]);
   return <StudioLayout><header className="os-header"><div><h1>AI Course Studio</h1><p>Private course plans, ready for curriculum development.</p></div><Link className="os-primary" to="/instructor/studio/new"><Plus size={18}/> Create draft</Link></header><ErrorNotice error={error}/>
   <div className="os-info"><Sparkles size={18}/> Generate curricula from topics or pasted syllabuses. Attach teaching documents in the curriculum workspace.</div>
-  {data?<><div className="os-list">{data.items.length?data.items.map(d=><Link className="os-card os-course" key={d.id} to={'/instructor/studio/'+d.id+'/outline'}><FileText size={22}/><div><h3>{d.title}</h3><p>{d.duration_weeks} weeks · {d.level} · {d.owner_name}</p></div><span>{d.job?.status==='queued'||d.job?.status==='running'?d.job.status:d.outline_status==='approved'?'Approved outline':d.outline_status==='review'?'Review outline':'Draft'} <ChevronRight size={16}/></span></Link>):<p>No drafts on this page. Create a course draft to get started.</p>}</div><div className="os-actions"><button disabled={!skip} onClick={()=>setSkip(Math.max(0,skip-50))}>Previous</button><span>{data.total} drafts</span><button disabled={skip+50>=data.total} onClick={()=>setSkip(skip+50)}>Next</button></div></>:!error&&<p>Loading drafts…</p>}</StudioLayout>;
+  <ReviewQueue/>{data?<><div className="os-list">{data.items.length?data.items.map(d=><Link className="os-card os-course" key={d.id} to={'/instructor/studio/'+d.id+'/outline'}><FileText size={22}/><div><h3>{d.title}</h3><p>{d.duration_weeks} weeks · {d.level} · {d.owner_name}</p></div><span>{d.job?.status==='queued'||d.job?.status==='running'?d.job.status:d.outline_status==='approved'?'Approved outline':d.outline_status==='review'?'Review outline':'Draft'} <ChevronRight size={16}/></span></Link>):<p>No drafts on this page. Create a course draft to get started.</p>}</div><div className="os-actions"><button disabled={!skip} onClick={()=>setSkip(Math.max(0,skip-50))}>Previous</button><span>{data.total} drafts</span><button disabled={skip+50>=data.total} onClick={()=>setSkip(skip+50)}>Next</button></div></>:!error&&<p>Loading drafts…</p>}</StudioLayout>;
 }
 export function DraftEditor(){
   const {id}=useParams(); const navigate=useNavigate();
