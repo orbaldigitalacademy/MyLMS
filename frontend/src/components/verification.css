@@ -1,0 +1,292 @@
+.oda-activation,
+.oda-accounts,
+.oda-roster,
+.oda-resend,
+.oda-summary,
+.oda-send-action {
+  color: #132f57;
+  overflow-wrap: anywhere;
+}
+.oda-activation {
+  min-height: 100vh;
+  background: #f1f5fb;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.oda-box {
+  background: white;
+  border: 1px solid #dbe3ee;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px #102b5b08;
+  padding: clamp(18px, 2.6vw, 32px);
+  min-width: 0;
+}
+.oda-activation .oda-box {
+  width: min(100%, 450px);
+  display: grid;
+  gap: 20px;
+}
+.oda-brand,
+.oda-heading,
+.oda-help,
+.oda-summary,
+.oda-text-btn,
+.oda-btn,
+.oda-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.oda-brand {
+  font-size: 16px;
+  font-weight: 750;
+  color: #07509a;
+}
+.oda-activation h1,
+.oda-accounts h1 {
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1.17;
+  font-weight: 750;
+  color: #102b5b;
+}
+.oda-accounts h2 {
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 750;
+}
+.oda-activation p,
+.oda-accounts p,
+.oda-resend p {
+  line-height: 1.6;
+  color: #4a5d78;
+}
+.oda-activation label,
+.oda-accounts label,
+.oda-resend label {
+  font-weight: 650;
+  font-size: 14px;
+}
+.oda-activation input,
+.oda-accounts input,
+.oda-accounts select,
+.oda-resend input {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #b9c8df;
+  border-radius: 9px;
+  background: white;
+  color: #132f57;
+  line-height: 1.45;
+  font-size: 16px;
+  font-weight: 400;
+}
+.oda-setup input {
+  padding-right: 42px;
+}
+.oda-setup,
+.oda-resend-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.oda-resend {
+  font-size: 14px;
+  display: grid;
+  gap: 14px;
+}
+.oda-resend-form {
+  background: #f3f7fd;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: left;
+}
+.oda-resend .oda-text-btn {
+  margin: 0 auto;
+}
+.oda-btn,
+.oda-text-btn {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 650;
+  justify-content: center;
+  min-height: 36px;
+  cursor: pointer;
+}
+.oda-btn {
+  background: #07509a;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 9px;
+}
+.oda-btn:hover {
+  background: #102b5b;
+}
+.oda-btn:disabled,
+.oda-text-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.oda-text-btn {
+  color: #07509a;
+  text-underline-offset: 4px;
+  display: inline-flex;
+}
+.oda-text-btn:not([disabled]):hover {
+  text-decoration: underline;
+}
+.oda-setup .oda-btn {
+  margin-top: 8px;
+}
+.oda-accounts {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(16px, 3.5vw, 44px);
+}
+.oda-accounts > .oda-text-btn {
+  justify-self: start;
+}
+.oda-accounts .oda-help {
+  font-size: 14px;
+  align-items: flex-start;
+  margin: 9px 0 20px;
+}
+.oda-help svg,
+.oda-summary svg,
+.oda-text-btn svg,
+.oda-pill svg {
+  flex: none;
+}
+.oda-new {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.84fr) auto;
+  align-items: end;
+}
+.oda-new label {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+.oda-new .oda-btn {
+  min-height: 45px;
+}
+.oda-heading,
+.oda-filter {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.oda-heading p,
+.oda-heading span {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.oda-filter {
+  margin: 18px 0;
+}
+.oda-filter input {
+  flex: 1 1 250px;
+}
+.oda-filter select {
+  flex: 0 1 175px;
+}
+.oda-records {
+  margin-bottom: 12px;
+  border-top: 1px solid #dbe3ee;
+}
+.oda-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 0.75fr);
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #dbe3ee;
+  padding: 16px 0;
+}
+.oda-record > div:first-child > span,
+.oda-record small,
+.oda-send-action small {
+  display: block;
+  font-size: 13px;
+  color: #51617b;
+  margin-top: 4px;
+}
+.oda-record > div:first-child > small {
+  text-transform: capitalize;
+}
+.oda-pill {
+  border-radius: 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 4px 9px;
+  display: inline-flex;
+  gap: 5px;
+  font-weight: 650;
+}
+.oda-verified {
+  color: #16654b;
+  background: #e5f7ee;
+}
+.oda-pending {
+  color: #874200;
+  background: #fff1d9;
+}
+.oda-activation .oda-success,
+.oda-accounts .oda-success,
+.oda-send-action .oda-success,
+.oda-resend .oda-success {
+  color: #126348;
+}
+.oda-activation .oda-error,
+.oda-accounts .oda-error,
+.oda-send-action .oda-error,
+.oda-resend .oda-error {
+  color: #a42621;
+}
+.oda-send-action {
+  max-width: 250px;
+}
+.oda-summary {
+  margin: 0 0 22px;
+  padding: 16px 20px;
+  border: 1px solid #cad9ef;
+  background: #f4f8ff;
+  gap: 14px;
+  border-radius: 12px;
+  color: #102b5b;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.oda-summary > span {
+  margin-left: auto;
+  color: #07509a;
+  font-weight: 650;
+}
+.oda-summary:hover {
+  border-color: #07509a;
+}
+@media (max-width: 1190px) {
+  .oda-new {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .oda-record,
+  .oda-new {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oda-record {
+    gap: 6px;
+  }
+  .oda-filter select {
+    flex: 1 1 100%;
+  }
+  .oda-summary > span {
+    margin-left: 0;
+  }
+}
