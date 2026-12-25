@@ -1,0 +1,17 @@
+import React,{useState} from 'react';
+import api from '../../services/api';
+export default function LessonPanel({draft,exec,disabled}){
+ const [selected,setSelected]=useState('0:0'),[edit,setEdit]=useState(null);
+ const [i,j]=selected.split(':').map(Number), base='/ai-courses/drafts/'+encodeURIComponent(draft.id), content=draft.lesson_content||{}, job=draft.job;
+ const modules=draft.outline?.modules||[], entry=content[`m${i}_l${j}`];
+ const approved=draft.outline_status==='approved'&&!draft.outline_stale;
+ const run=(module,lesson,replace=false)=>{if(window.confirm('Generate lesson content? Each dispatched lesson uses one AI allowance. Saved content is replaced only after successful generation.'))exec(()=>api.post(base+'/generate-lessons',{revision:draft.revision,module,lesson,replace}),'Lesson batch queued.');};
+ const fields=['notes','examples','exercises','summary','teaching_guide'];
+ return <section className="os-card os-outline-fields"><h2>Teaching content</h2><p>{Object.keys(content).length} of {modules.reduce((n,m)=>n+m.lessons.length,0)} lessons saved. Approve the outline before generating.</p>
+ {job?.kind==='lessons'&&<p role="status">Batch: {job.status} · {job.completed}/{job.total} completed {job.error||''}</p>}
+ {modules.length>0&&<><label>Select lesson<select value={selected} disabled={!!edit} onChange={e=>setSelected(e.target.value)}>{modules.flatMap((m,a)=>m.lessons.map((l,b)=><option key={`${a}:${b}`} value={`${a}:${b}`}>{a+1}.{b+1} {l.title}</option>))}</select></label>
+ <div className="os-actions"><button disabled={disabled||!approved||!!edit} onClick={()=>run(i,j,!!entry)}>{entry?'Regenerate lesson':'Generate lesson'}</button><button disabled={disabled||!approved||!!edit} onClick={()=>run(i,null)}>Generate missing module lessons</button><button disabled={disabled||!approved||!!edit} onClick={()=>run(null,null)}>Generate all missing lessons</button></div>
+ {entry&&!edit&&<><p>{entry.reviewed?'Instructor reviewed':'AI draft — review before teaching'}</p>{fields.map(k=><div key={k}><h3>{k.replace('_',' ')}</h3><div style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{entry.content[k]}</div></div>)}<button disabled={disabled} onClick={()=>setEdit({revision:draft.revision,content:{...entry.content}})}>Edit and review</button></>}
+ {edit&&<><p>Save marks this lesson as instructor reviewed.</p>{fields.map(k=><label key={k}>{k.replace('_',' ')}<textarea rows={8} value={edit.content[k]} onChange={e=>setEdit({...edit,content:{...edit.content,[k]:e.target.value}})}/></label>)}<button disabled={disabled} onClick={()=>exec(async()=>{const r=await api.put(base+`/lessons/${i}/${j}`,edit);setEdit(null);return r;},'Lesson saved and reviewed.')}>Save reviewed lesson</button><button onClick={()=>setEdit(null)}>Discard edits</button></>}
+ </>}{Object.keys(content).length>0&&<div className="os-actions"><button onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='lesson-content.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Export content backup</button><button disabled={disabled||!!edit} onClick={()=>{if(window.confirm('Permanently clear all saved lesson content? Export a backup first.'))exec(()=>api.delete(base+'/lesson-content',{params:{revision:draft.revision}}),'Lesson content cleared.');}}>Clear all lesson content</button></div>}</section>;
+}
