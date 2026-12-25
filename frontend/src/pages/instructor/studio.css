@@ -26,3 +26,11 @@
 .os-form .os-source label,.os-form .os-checks label,.os-form .os-inline{display:flex;align-items:center;gap:8px}
 .os-muted{color:#65758c;font-size:14px}.os-danger{color:#a32020;background:white}.os-scroll{overflow-x:auto}.os-table{width:100%;border-collapse:collapse;font-size:14px}.os-table th,.os-table td{text-align:left;border-bottom:1px solid #e1e6ee;padding:12px 8px}.os-table button{font-size:12px;padding:6px 8px}
 @media(max-width:800px){.os-shell{display:block}.os-sidebar{position:static;min-height:0;height:auto;gap:12px}.os-sidebar nav{display:flex;flex-wrap:wrap}.os-account{display:flex;flex-wrap:wrap;align-items:center}.os-main{padding:18px}.os-metrics{grid-template-columns:1fr}.os-admin>aside{position:static;width:100%;height:auto}.os-admin .os-main{margin-left:0;width:100%}.os-fields,.os-checks{grid-template-columns:1fr}}
+
+.os-outline-status{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.os-outline-fields,.os-lesson{display:grid;gap:14px}
+.os-outline-fields h2,.os-card h2{display:flex;align-items:center;gap:8px}
+.os-lesson{border:1px solid #d9e1eb;background:#f8fafc;border-radius:10px;padding:16px}
+.os-secondary{display:flex;align-items:center;gap:8px;width:fit-content;border:1px solid #cad5e3;border-radius:8px;padding:8px 12px;color:#07509a;font-weight:600}
+.os-actions button:disabled,.os-secondary:disabled{opacity:.5;cursor:not-allowed}
+.os-outline-status small{color:#51617b}
