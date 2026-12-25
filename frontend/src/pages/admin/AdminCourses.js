@@ -34,7 +34,7 @@ import {
   DialogTrigger,
 } from '../../components/ui/dialog';
 
-import { coursesAPI, uploadAPI } from '../../services/api';
+import api, { coursesAPI, uploadAPI } from '../../services/api';
 
 import { toast } from 'sonner';
 
@@ -270,7 +270,7 @@ const AdminCourses = () => {
   const fetchCourses = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await coursesAPI.getAll();
+      const response = await api.get('/courses', {params: {include_withdrawn: true}});
       setCourses(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Failed to fetch courses:', error);
@@ -655,6 +655,15 @@ const AdminCourses = () => {
     } catch (error) {
       console.error('Delete failed:', error);
       toast.error('Failed to delete course');
+    }
+  };
+
+  const managePublication = async (courseId) => {
+    try {
+      const { data } = await api.get('/admin/ai-studio/publications/course/' + encodeURIComponent(courseId) + '/source');
+      navigate('/instructor/studio/' + encodeURIComponent(data.draft_id) + '/outline');
+    } catch {
+      toast.error('Could not open the publication. Refresh and try again.');
     }
   };
 
@@ -1778,7 +1787,7 @@ const AdminCourses = () => {
                             course.is_published ? 'default' : 'secondary'
                           }
                         >
-                          {course.is_published ? 'Published' : 'Draft'}
+                          {course.is_published ? 'Published' : course.studio_managed ? 'Withdrawn' : 'Draft'}
                         </Badge>
         
                         {course.curriculum_url && (
@@ -1835,6 +1844,11 @@ const AdminCourses = () => {
                     </div>
         
                     {/* COURSE ACTIONS */}
+                    {course.studio_managed ? (
+                      <Button variant="outline" onClick={() => managePublication(course.id)}>
+                        Manage publication
+                      </Button>
+                    ) : (
                     <div className="flex items-center gap-2">
                       <Switch
                         checked={course.is_published}
@@ -1896,6 +1910,7 @@ const AdminCourses = () => {
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
+                    )}
                   </div>
                 ))}
               </div>
