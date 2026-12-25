@@ -1,204 +1,141 @@
-import { useState } from "react";
-import { adminAPI } from "../../services/api";
+import React, { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { MailPlus, ShieldCheck } from 'lucide-react';
+import AdminSidebar from '../../components/AdminSidebar';
+import { adminAPI } from '../../services/api';
+import { AccountRoster } from '../../components/VerificationControls';
+
+const blank = { name: '', email: '', role: 'student' };
 
 export default function CreateUser() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    role: "student",
+  const [data, setData] = useState(blank),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [message, setMessage] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [params] = useSearchParams();
+  const field = (key) => ({
+    value: data[key],
+    onChange: (e) => {
+      setData({ ...data, [key]: e.target.value });
+      setError('');
+      setMessage('');
+    },
   });
-
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-  };
-
-  const formatValidationError = (detail) => {
-    if (Array.isArray(detail)) {
-      return detail
-        .map((item) => {
-          const field = item.loc?.[item.loc.length - 1] || "field";
-          return `${field}: ${item.msg}`;
-        })
-        .join(", ");
-    }
-
-    if (typeof detail === "string") {
-      return detail;
-    }
-
-    return "Failed to create user.";
-  };
-
-  const handleSubmit = async (e) => {
+  async function create(e) {
     e.preventDefault();
-
-    setLoading(true);
-    setError("");
-    setMessage("");
-
-    const payload = {
-      name: formData.name.trim(),
-      email: formData.email.trim().toLowerCase(),
-      password: formData.password,
-      role: formData.role,
+    if (busy) return;
+    const body = {
+      ...data,
+      name: data.name.trim(),
+      email: data.email.trim().toLowerCase(),
     };
-
+    if (body.name.length < 2) {
+      setError('Enter a full name.');
+      return;
+    }
+    if (
+      body.role === 'admin' &&
+      !window.confirm(
+        'Give administrator privileges to ' +
+          body.email +
+          ' after verification?',
+      )
+    )
+      return;
+    setError('');
+    setMessage('');
+    setBusy(true);
     try {
-      await adminAPI.createUser(payload);
-
-      setMessage("User created successfully.");
-
-      setFormData({
-        name: "",
-        email: "",
-        password: "",
-        role: "student",
-      });
-    } catch (err) {
-      console.error(
-        "Create user error:",
-        JSON.stringify(err.response?.data, null, 2)
+      await adminAPI.createUser(body);
+      setMessage(
+        'Account created for ' +
+          body.email +
+          '. Activation email queued. Check the delivery status below.',
       );
-
+      setData(blank);
+      setRevision((n) => n + 1);
+    } catch (err) {
+      const detail = err.response?.data?.detail;
       setError(
-        formatValidationError(err.response?.data?.detail)
+        typeof detail === 'string'
+          ? detail
+          : Array.isArray(detail)
+            ? detail[0]?.msg
+            : 'Unable to confirm creation. Check the account list before retrying.',
       );
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
-  };
-
+  }
   return (
-    <div className="mx-auto max-w-xl p-6">
-      <h2 className="mb-6 text-2xl font-bold">
-        Create User
-      </h2>
-
-      {message && (
-        <div
-          role="alert"
-          className="mb-4 rounded bg-green-100 p-3 text-green-700"
-        >
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div
-          role="alert"
-          className="mb-4 rounded bg-red-100 p-3 text-red-700"
-        >
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label
-            htmlFor="name"
-            className="mb-1 block text-sm font-medium"
-          >
-            Full Name
-          </label>
-
-          <input
-            id="name"
-            type="text"
-            name="name"
-            placeholder="Full Name"
-            value={formData.name}
-            onChange={handleChange}
-            minLength={2}
-            required
-            disabled={loading}
-            className="w-full rounded border p-3 disabled:opacity-60"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-1 block text-sm font-medium"
-          >
-            Email
-          </label>
-
-          <input
-            id="email"
-            type="email"
-            name="email"
-            placeholder="Email address"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            disabled={loading}
-            autoComplete="email"
-            className="w-full rounded border p-3 disabled:opacity-60"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-1 block text-sm font-medium"
-          >
-            Password
-          </label>
-
-          <input
-            id="password"
-            type="password"
-            name="password"
-            placeholder="Minimum 8 characters"
-            value={formData.password}
-            onChange={handleChange}
-            minLength={8}
-            required
-            disabled={loading}
-            autoComplete="new-password"
-            className="w-full rounded border p-3 disabled:opacity-60"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="role"
-            className="mb-1 block text-sm font-medium"
-          >
-            Role
-          </label>
-
-          <select
-            id="role"
-            name="role"
-            value={formData.role}
-            onChange={handleChange}
-            disabled={loading}
-            className="w-full rounded border p-3 disabled:opacity-60"
-          >
-            <option value="student">Student</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded bg-black p-3 text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? "Creating..." : "Create User"}
-        </button>
-      </form>
+    <div className="min-h-screen bg-slate-50">
+      <div className="hidden lg:block">
+        <AdminSidebar />
+      </div>
+      <main className="oda-accounts lg:ml-64">
+        <Link className="oda-text-btn" to="/admin">
+          ← Dashboard
+        </Link>
+        <h1>User accounts</h1>
+        <section className="oda-box">
+          <h2>Create user</h2>
+          <p className="oda-help">
+            <ShieldCheck size={18} /> We’ll email a private activation link so
+            the recipient can verify their address and choose a password.
+          </p>
+          <form onSubmit={create}>
+            <fieldset className="oda-new" disabled={busy}>
+              <label>
+                Full name
+                <input
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  autoComplete="off"
+                  {...field('name')}
+                />
+              </label>
+              <label>
+                Email address
+                <input
+                  required
+                  type="email"
+                  maxLength={254}
+                  autoComplete="off"
+                  {...field('email')}
+                />
+              </label>
+              <label>
+                Role
+                <select {...field('role')}>
+                  <option value="student">Student</option>
+                  <option value="instructor">Instructor</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </label>
+              <button type="submit" className="oda-btn">
+                <MailPlus size={17} />
+                {busy ? 'Creating…' : 'Create and invite'}
+              </button>
+            </fieldset>
+            {message && (
+              <p className="oda-success mt-3" role="status">
+                {message}
+              </p>
+            )}
+            {error && (
+              <p className="oda-error mt-3" role="alert">
+                {error}
+              </p>
+            )}
+          </form>
+        </section>
+        <AccountRoster
+          revision={revision}
+          initialFilter={params.get('state') === 'pending' ? 'pending' : 'all'}
+        />
+      </main>
     </div>
   );
 }
