@@ -12,7 +12,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '../components/ui/accordion';
-import { coursesAPI, lessonsAPI, enrollmentsAPI, settingsAPI } from '../services/api';
+import StudioCourseDetail from './StudioCourseDetail';
+import api, { coursesAPI, enrollmentsAPI, settingsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLocalCurrency } from '../context/CurrencyContext';
 import { formatLocalPrice } from '../lib/currency';
@@ -432,15 +433,20 @@ const CourseDetailPage = () => {
   const [activeSection, setActiveSection] = useState('hero');
 
   useEffect(() => {
+    let active = true;
     const fetchData = async () => {
+      setHasAccess(false);
+      setEnrollment(null);
+      setLoading(true);
       try {
         const [courseRes, lessonsRes] = await Promise.all([
           coursesAPI.getOne(id),
-          lessonsAPI.getByCourse(id),
+          api.get('/lessons/by-course/' + encodeURIComponent(id), {params: {outline_only: true}}),
         ]);
+        if (!active) return;
         setCourse(courseRes.data);
         setLessons(lessonsRes.data);
-        if (settingsAPI?.get) {
+        if (!courseRes.data.studio_managed && settingsAPI?.get) {
           try {
             const settingsRes = await settingsAPI.get();
             if (settingsRes?.data?.why_choose_items?.length) {
@@ -453,7 +459,9 @@ const CourseDetailPage = () => {
         if (isAuthenticated) {
           try {
             const accessRes = await enrollmentsAPI.checkAccess(id);
+            if (!active) return;
             setHasAccess(accessRes.data.has_access);
+            if (courseRes.data.studio_managed) return;
             const enrollmentsRes = await enrollmentsAPI.getMy();
             const myEnrollment = enrollmentsRes.data.find((e) => e.course_id === id);
             setEnrollment(myEnrollment);
@@ -462,14 +470,16 @@ const CourseDetailPage = () => {
           }
         }
       } catch (error) {
+        if (!active) return;
         console.error('Failed to fetch course:', error);
         toast.error('Course not found');
         navigate('/courses');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchData();
+    return () => { active = false; };
   }, [id, isAuthenticated, navigate]);
 
   useEffect(() => {
@@ -524,6 +534,9 @@ const CourseDetailPage = () => {
     );
   }
   if (!course) return null;
+  if (course.studio_managed) {
+    return <StudioCourseDetail course={course} lessons={lessons} hasAccess={hasAccess} />;
+  }
 
   const instructor = course.instructor || STATIC_INSTRUCTOR;
   const testimonials = course.testimonials?.length
