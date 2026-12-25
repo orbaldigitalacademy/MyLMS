@@ -58,9 +58,12 @@ import AdminAlumni from "./pages/admin/AdminAlumni";
 import AdminAlumniManagement from './pages/admin/AdminAlumniManagement';
 
 
+import AdminInstructors from "./pages/admin/AdminInstructors";
+import {InstructorDashboard, InstructorCourses, DraftList, DraftEditor} from "./pages/instructor/InstructorStudio";
+
 // Protected Route Component
-const ProtectedRoute = ({ children, adminOnly = false }) => {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+const ProtectedRoute = ({ children, adminOnly = false, instructorOnly = false }) => {
+  const { isAuthenticated, isAdmin, isInstructor, loading } = useAuth();
 
   if (loading) {
     return (
@@ -78,12 +81,13 @@ const ProtectedRoute = ({ children, adminOnly = false }) => {
     return <Navigate to="/dashboard" replace />;
   }
 
+  if (instructorOnly && !isInstructor && !isAdmin) return <Navigate to="/dashboard" replace />;
   return children;
 };
 
 // Student Route - redirects admins to admin dashboard
 const StudentRoute = ({ children }) => {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+  const { isAuthenticated, isAdmin, isInstructor, loading } = useAuth();
 
   if (loading) {
     return (
@@ -101,6 +105,7 @@ const StudentRoute = ({ children }) => {
     return <Navigate to="/admin" replace />;
   }
 
+  if (isInstructor) return <Navigate to="/instructor" replace />;
   return children;
 };
 
@@ -115,7 +120,6 @@ function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/admin/create-user" element={<CreateUser />} />
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />}/>
       <Route path="/courses" element={<CoursesPage />} />
@@ -162,6 +166,13 @@ function AppRoutes() {
         <Route path="/alumni/dashboard" element={<AlumniDashboard />}/>
       </Route>
 
+      {/* Instructor Routes */}
+      <Route path="/instructor" element={<ProtectedRoute instructorOnly><InstructorDashboard /></ProtectedRoute>} />
+      <Route path="/instructor/courses" element={<ProtectedRoute instructorOnly><InstructorCourses /></ProtectedRoute>} />
+      <Route path="/instructor/studio" element={<ProtectedRoute instructorOnly><DraftList /></ProtectedRoute>} />
+      <Route path="/instructor/studio/new" element={<ProtectedRoute instructorOnly><DraftEditor /></ProtectedRoute>} />
+      <Route path="/instructor/studio/:id" element={<ProtectedRoute instructorOnly><DraftEditor /></ProtectedRoute>} />
+      <Route path="/admin/instructors" element={<ProtectedRoute adminOnly><AdminInstructors /></ProtectedRoute>} />
       {/* Admin Routes */}
       <Route path="/admin" element={<ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>} />
       <Route path="/admin/courses" element={<ProtectedRoute adminOnly><AdminCourses /></ProtectedRoute>} />
@@ -172,7 +183,7 @@ function AppRoutes() {
       <Route path="/admin/settings" element={<ProtectedRoute adminOnly><AdminSettings /></ProtectedRoute>} />
       <Route path="/admin/testimonials" element={<ProtectedRoute adminOnly> <AdminTestimonial /></ProtectedRoute>} />
       <Route path="/admin/analytics" element={<ProtectedRoute adminOnly> <AdminAnalytics /></ProtectedRoute>} />
-      <Route path="/admin/create-user" element={<ProtectedRoute role="admin"><CreateUser /> </ProtectedRoute>}/>
+      <Route path="/admin/create-user" element={<ProtectedRoute adminOnly><CreateUser /> </ProtectedRoute>}/>
       <Route path="/admin/quiz" element={<ProtectedRoute adminOnly> <AdminQuiz /></ProtectedRoute>}/>
       <Route path="/admin/live-classes" element={<ProtectedRoute adminOnly> <AdminLiveClasses /></ProtectedRoute>}/>
       <Route path='/admin/alumni/manage' element={<AdminAlumniManagement />} />
