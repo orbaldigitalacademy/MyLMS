@@ -1,709 +1,414 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, Clock3, Mail, RefreshCw, Users } from 'lucide-react';
+import api from '../services/api';
+import './verification.css';
 
-import { useNavigate } from 'react-router-dom';
+export function safeDestination(value) {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    /[\\\u0000-\u001f]/.test(value)
+  )
+    return '/dashboard';
+  try {
+    const url = new URL(value, window.location.origin);
+    if (
+      url.origin !== window.location.origin ||
+      url.pathname.startsWith('//') ||
+      url.pathname === '/verify-email'
+    )
+      return '/dashboard';
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return '/dashboard';
+  }
+}
 
-import AdminSidebar from '../../components/AdminSidebar';
-
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '../../components/ui/card';
-
-import { toast } from 'sonner';
-
-import {
-  adminAPI,
-  paymentsAPI,
-  liveClassAPI,
-} from '../../services/api';
-
-import {
-  Users,
-  BookOpen,
-  CreditCard,
-  TrendingUp,
-  Clock,
-  CheckCircle,
-  GraduationCap,
-  XCircle,
-  Star,
-  Video,
-  ExternalLink,
-} from 'lucide-react';
-
-
-const AdminDashboard = () => {
-  const navigate = useNavigate();
-
-  const [stats, setStats] = useState(null);
-
-  const [recentPayments, setRecentPayments] = useState([]);
-
-  const [testimonialStats, setTestimonialStats] = useState({
-    pending: 0,
-    approved: 0,
-    rejected: 0,
-  });
-
-  const [liveClasses, setLiveClasses] = useState([]);
-
-  const [loading, setLoading] = useState(true);
-
-
-  // =========================================================
-  // FETCH DASHBOARD DATA
-  // =========================================================
-
-  const fetchDashboardData = useCallback(async () => {
-    setLoading(true);
-
-    try {
-      const [
-        statsRes,
-        paymentsRes,
-        testimonialsRes,
-        liveClassesRes,
-      ] = await Promise.all([
-        adminAPI.getStats(),
-        paymentsAPI.getAll(),
-        adminAPI.getTestimonials(),
-        liveClassAPI.getAll(),
-      ]);
-
-
-      // =====================================================
-      // STATS
-      // =====================================================
-
-      setStats(statsRes.data || null);
-
-
-      // =====================================================
-      // PAYMENTS
-      // =====================================================
-
-      setRecentPayments(
-        Array.isArray(paymentsRes.data)
-          ? paymentsRes.data.slice(0, 5)
-          : []
-      );
-
-
-      // =====================================================
-      // TESTIMONIALS
-      // =====================================================
-
-      const testimonials = Array.isArray(
-        testimonialsRes.data
-      )
-        ? testimonialsRes.data
-        : [];
-
-      const pending = testimonials.filter(
-        (t) => t.status === 'pending'
-      ).length;
-
-      const approved = testimonials.filter(
-        (t) => t.status === 'approved'
-      ).length;
-
-      const rejected = testimonials.filter(
-        (t) => t.status === 'rejected'
-      ).length;
-
-      setTestimonialStats({
-        pending,
-        approved,
-        rejected,
-      });
-
-
-      // =====================================================
-      // LIVE CLASSES
-      // =====================================================
-
-      setLiveClasses(
-        Array.isArray(liveClassesRes.data)
-          ? liveClassesRes.data
-          : []
-      );
-
-    } catch (error) {
-      console.error(
-        'Failed to fetch dashboard data:',
-        error
-      );
-
-      toast.error(
-        'Failed to load dashboard data'
-      );
-
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-
-  // =========================================================
-  // INITIAL LOAD
-  // =========================================================
-
+function useCountdown(initial = 0) {
+  const [until, setUntil] = useState(() => Date.now() + initial * 1000);
+  const [left, setLeft] = useState(initial);
   useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
-
-
-  // =========================================================
-  // FORMAT PRICE
-  // =========================================================
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-NG', {
-      style: 'currency',
-      currency: 'NGN',
-      minimumFractionDigits: 0,
-    }).format(Number(price || 0));
-  };
-
-
-  // =========================================================
-  // FORMAT DATE
-  // =========================================================
-
-  const formatDate = (dateString) => {
-    if (!dateString) return '-';
-
-    const date = new Date(dateString);
-
-    if (isNaN(date.getTime())) {
-      return '-';
+    function update() {
+      setLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000)));
     }
+    update();
+    if (until <= Date.now()) return;
+    const timer = setInterval(() => {
+      update();
+      if (until <= Date.now()) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [until]);
+  return [
+    left,
+    (seconds) => {
+      setLeft(seconds);
+      setUntil(Date.now() + seconds * 1000);
+    },
+  ];
+}
 
-    return date.toLocaleDateString('en-NG', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-  };
-
-
-  // =========================================================
-  // FORMAT TIME
-  // =========================================================
-
-  const formatTime = (dateString) => {
-    if (!dateString) return '-';
-
-    const date = new Date(dateString);
-
-    if (isNaN(date.getTime())) {
-      return '-';
+export function PublicResend({
+  email: sharedEmail,
+  onEmail,
+  next = '/dashboard',
+  expanded = false,
+}) {
+  const [open, setOpen] = useState(expanded),
+    [ownEmail, setOwnEmail] = useState('');
+  const [busy, setBusy] = useState(false),
+    [note, setNote] = useState(''),
+    [error, setError] = useState('');
+  const [wait, start] = useCountdown();
+  const email = sharedEmail ?? ownEmail;
+  async function send(e) {
+    e.preventDefault();
+    if (busy || wait) return;
+    setBusy(true);
+    setError('');
+    setNote('');
+    try {
+      const { data } = await api.post('/auth/resend-verification', {
+        email: email.trim().toLowerCase(),
+        next: safeDestination(next),
+      });
+      setNote(data.message);
+      start(60);
+    } catch {
+      setError(
+        'We couldn’t request the email. Check the address and try again in a minute.',
+      );
+    } finally {
+      setBusy(false);
     }
-
-    return date.toLocaleTimeString('en-NG', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
-
-  // =========================================================
-  // STATUS ICON
-  // =========================================================
-
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'approved':
-        return (
-          <CheckCircle className="w-5 h-5 text-green-600" />
-        );
-
-      case 'rejected':
-        return (
-          <XCircle className="w-5 h-5 text-red-600" />
-        );
-
-      default:
-        return (
-          <Clock className="w-5 h-5 text-yellow-600" />
-        );
-    }
-  };
-
-
-  // =========================================================
-  // STAT CARD
-  // =========================================================
-
-  const StatCard = ({
-    title,
-    value,
-    icon: Icon,
-    iconColor,
-    valueColor,
-  }) => (
-    <Card>
-      <CardContent className="p-6 flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            {title}
-          </p>
-
-          <p
-            className={`text-3xl font-bold mt-1 ${
-              valueColor || ''
-            }`}
-          >
-            {loading ? '...' : value}
-          </p>
-        </div>
-
-        <Icon
-          className={`w-8 h-8 ${iconColor}`}
-        />
-      </CardContent>
-    </Card>
-  );
-
-
-  // =========================================================
-  // RENDER
-  // =========================================================
-
+  }
   return (
-    <div className="min-h-screen bg-background">
-
-      <AdminSidebar />
-
-
-      <main
-        className="ml-64 p-8"
-        data-testid="admin-dashboard"
-      >
-
-        {/* =================================================
-            HEADER
-        ================================================= */}
-
-        <div className="mb-8">
-
-          <h1 className="font-serif text-3xl font-bold text-secondary">
-            Dashboard
-          </h1>
-
-          <p className="text-muted-foreground mt-1">
-            Overview of your LMS platform
-          </p>
-
-        </div>
-
-
-        {/* =================================================
-            LMS STATS
-        ================================================= */}
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-
-          <StatCard
-            title="Total Students"
-            value={stats?.total_students || 0}
-            icon={Users}
-            iconColor="text-blue-600"
+    <div className="oda-resend">
+      {!expanded && (
+        <button
+          type="button"
+          className="oda-text-btn"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+        >
+          <Mail size={16} />
+          Resend verification email
+        </button>
+      )}
+      {open && (
+        <form className="oda-resend-form" onSubmit={send}>
+          <label htmlFor="resend-address">Account email</label>
+          <input
+            type="email"
+            autoComplete="email"
+            id="resend-address"
+            required
+            value={email}
+            maxLength={254}
+            placeholder="you@example.com"
+            onChange={(e) => {
+              (onEmail || setOwnEmail)(e.target.value);
+              setNote('');
+              setError('');
+            }}
           />
-
-          <StatCard
-            title="Total Courses"
-            value={stats?.total_courses || 0}
-            icon={BookOpen}
-            iconColor="text-purple-600"
-          />
-
-          <StatCard
-            title="Pending Payments"
-            value={stats?.pending_payments || 0}
-            icon={CreditCard}
-            iconColor="text-yellow-600"
-            valueColor="text-yellow-600"
-          />
-
-          <StatCard
-            title="Total Revenue"
-            value={formatPrice(
-              stats?.total_revenue || 0
-            )}
-            icon={TrendingUp}
-            iconColor="text-green-600"
-            valueColor="text-green-600 text-2xl"
-          />
-
-        </div>
-
-
-        {/* =================================================
-            TESTIMONIAL STATS
-        ================================================= */}
-
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-
-          <StatCard
-            title="Pending Testimonials"
-            value={testimonialStats.pending}
-            icon={Star}
-            iconColor="text-yellow-600"
-            valueColor="text-yellow-600"
-          />
-
-          <StatCard
-            title="Approved Testimonials"
-            value={testimonialStats.approved}
-            icon={CheckCircle}
-            iconColor="text-green-600"
-            valueColor="text-green-600"
-          />
-
-          <StatCard
-            title="Rejected Testimonials"
-            value={testimonialStats.rejected}
-            icon={XCircle}
-            iconColor="text-red-600"
-            valueColor="text-red-600"
-          />
-
-        </div>
-
-
-        {/* =================================================
-            LIVE CLASSES
-        ================================================= */}
-
-        <Card className="mb-8">
-
-          <CardHeader className="flex flex-row items-center justify-between">
-
-            <CardTitle className="font-serif flex items-center gap-2">
-              <Video className="w-5 h-5" />
-              Scheduled Live Classes
-            </CardTitle>
-          
-            <button
-              onClick={() => navigate('/admin/live-classes')}
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              <Video className="w-4 h-4" />
-              Create Live Class
-            </button>
-          
-          </CardHeader>
-
-          <CardContent>
-
-            {loading ? (
-
-              // -------------------------------------------------
-              // LOADING STATE
-              // -------------------------------------------------
-
-              <div className="space-y-4">
-
-                {[1, 2, 3].map((item) => (
-                  <div
-                    key={item}
-                    className="h-16 bg-muted rounded animate-pulse"
-                  />
-                ))}
-
-              </div>
-
-            ) : liveClasses.length > 0 ? (
-
-              // -------------------------------------------------
-              // LIVE CLASSES TABLE
-              // -------------------------------------------------
-
-              <div className="overflow-x-auto rounded-lg border">
-
-                <table className="min-w-full">
-
-                  <thead className="bg-muted">
-
-                    <tr>
-
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        Title
-                      </th>
-
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        Course
-                      </th>
-
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        Date
-                      </th>
-
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        Start
-                      </th>
-
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        End
-                      </th>
-
-                      <th className="text-left px-4 py-3 text-sm font-medium">
-                        Link
-                      </th>
-
-                    </tr>
-
-                  </thead>
-
-
-                  <tbody>
-
-                    {liveClasses.map((liveClass) => (
-
-                      <tr
-                        key={liveClass.id}
-                        className="border-t hover:bg-muted/30"
-                      >
-
-                        {/* TITLE */}
-
-                        <td className="px-4 py-3">
-
-                          {liveClass.title || '-'}
-
-                        </td>
-
-
-                        {/* COURSE */}
-
-                        <td className="px-4 py-3">
-
-                          {liveClass.course_title ||
-                            liveClass.course_id ||
-                            '-'}
-
-                        </td>
-
-
-                        {/* DATE */}
-
-                        <td className="px-4 py-3">
-
-                          {formatDate(
-                            liveClass.start_time
-                          )}
-
-                        </td>
-
-
-                        {/* START */}
-
-                        <td className="px-4 py-3">
-
-                          {formatTime(
-                            liveClass.start_time
-                          )}
-
-                        </td>
-
-
-                        {/* END */}
-
-                        <td className="px-4 py-3">
-
-                          {formatTime(
-                            liveClass.end_time
-                          )}
-
-                        </td>
-
-
-                        {/* MEETING LINK */}
-
-                        <td className="px-4 py-3">
-
-                          {liveClass.meeting_url ? (
-
-                            <a
-                              href={liveClass.meeting_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-blue-600 hover:underline"
-                            >
-
-                              Join
-
-                              <ExternalLink className="w-4 h-4" />
-
-                            </a>
-
-                          ) : (
-
-                            <span className="text-muted-foreground">
-                              No link
-                            </span>
-
-                          )}
-
-                        </td>
-
-                      </tr>
-
-                    ))}
-
-                  </tbody>
-
-                </table>
-
-              </div>
-
-            ) : (
-
-              // -------------------------------------------------
-              // EMPTY STATE
-              // -------------------------------------------------
-
-              <p className="text-center text-muted-foreground py-6">
-
-                No live classes scheduled yet.
-
-              </p>
-
-            )}
-
-          </CardContent>
-
-        </Card>
-
-
-        {/* =================================================
-            RECENT PAYMENTS
-        ================================================= */}
-
-        <Card>
-
-          <CardHeader>
-
-            <CardTitle className="font-serif">
-              Recent Payment Submissions
-            </CardTitle>
-
-          </CardHeader>
-
-
-          <CardContent>
-
-            {loading ? (
-
-              // -------------------------------------------------
-              // LOADING
-              // -------------------------------------------------
-
-              <div className="space-y-4">
-
-                {[1, 2, 3].map((item) => (
-
-                  <div
-                    key={item}
-                    className="p-4 bg-muted rounded animate-pulse h-20"
-                  />
-
-                ))}
-
-              </div>
-
-            ) : recentPayments.length > 0 ? (
-
-              // -------------------------------------------------
-              // PAYMENTS
-              // -------------------------------------------------
-
-              <div className="space-y-4">
-
-                {recentPayments.map((payment) => (
-
-                  <div
-                    key={payment.id}
-                    className="flex items-center justify-between p-4 bg-muted/50 rounded-lg"
-                  >
-
-                    <div className="flex items-center gap-4">
-
-                      {getStatusIcon(
-                        payment.status
-                      )}
-
-                      <div>
-
-                        <p className="font-medium">
-
-                          {payment.user_name || '-'}
-
-                        </p>
-
-                        <p className="text-sm text-muted-foreground">
-
-                          {payment.course_title || '-'}
-
-                        </p>
-
-                      </div>
-
-                    </div>
-
-
-                    <div className="text-right">
-
-                      <p className="font-bold text-primary">
-
-                        {formatPrice(
-                          payment.course_price
-                        )}
-
-                      </p>
-
-                      <p className="text-xs text-muted-foreground">
-
-                        {formatDate(
-                          payment.created_at
-                        )}
-
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                ))}
-
-              </div>
-
-            ) : (
-
-              // -------------------------------------------------
-              // EMPTY STATE
-              // -------------------------------------------------
-
-              <p className="text-center text-muted-foreground py-8">
-
-                No payment submissions yet
-
-              </p>
-
-            )}
-
-          </CardContent>
-
-        </Card>
-
-      </main>
-
+          <button type="submit" disabled={busy || wait > 0} className="oda-btn">
+            {busy
+              ? 'Requesting…'
+              : wait
+                ? 'Try again in ' + wait + 's'
+                : 'Send verification link'}
+          </button>
+          {note && (
+            <p className="oda-success" role="status">
+              {note}
+            </p>
+          )}
+          {error && (
+            <p className="oda-error" role="alert">
+              {error}
+            </p>
+          )}
+        </form>
+      )}
     </div>
   );
-};
+}
 
+export function VerificationStatus({ account }) {
+  return account.is_verified ? (
+    <span className="oda-pill oda-verified">
+      <CheckCircle2 size={14} /> Verified
+    </span>
+  ) : (
+    <span className="oda-pill oda-pending">
+      <Clock3 size={14} /> Pending
+    </span>
+  );
+}
 
-export default AdminDashboard;
+export function AdminResend({ account, onSent, disabled = false }) {
+  const [wait, start] = useCountdown(account.retry_after || 0);
+  const [busy, setBusy] = useState(false),
+    [note, setNote] = useState(''),
+    [error, setError] = useState('');
+  if (account.is_verified || account.blocked || account.is_blocked) return null;
+  async function resend() {
+    if (
+      wait ||
+      busy ||
+      !window.confirm(
+        'Send a new verification email to ' +
+          account.email +
+          '? The previous link will expire.',
+      )
+    )
+      return;
+    setBusy(true);
+    setError('');
+    setNote('');
+    try {
+      const { data } = await api.post(
+        '/admin/users/' +
+          encodeURIComponent(account.id) +
+          '/resend-verification',
+      );
+      setNote('Email queued.');
+      start(data.retry_after || 60);
+      onSent?.();
+    } catch (err) {
+      const code = err.response?.status;
+      if (code === 429)
+        start(Number(err.response.headers['retry-after']) || 60);
+      const detail = err.response?.data?.detail;
+      setError(
+        typeof detail === 'string'
+          ? detail
+          : 'Unable to request a new email. Refresh and try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="oda-send-action">
+      <button
+        type="button"
+        className="oda-text-btn"
+        disabled={disabled || busy || wait > 0}
+        onClick={resend}
+      >
+        <Mail size={15} />
+        {busy
+          ? 'Requesting…'
+          : wait
+            ? 'Resend in ' + wait + 's'
+            : 'Resend verification'}
+      </button>
+      {note && (
+        <small className="oda-success" role="status">
+          {note}
+        </small>
+      )}
+      {error && (
+        <small className="oda-error" role="alert">
+          {error}
+        </small>
+      )}
+    </div>
+  );
+}
+
+function useRoster(state, q, skip, limit) {
+  const [result, setResult] = useState(null),
+    [error, setError] = useState(false),
+    [revision, setRevision] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setError(false);
+    const timeout = setTimeout(
+      () => {
+        api
+          .get('/admin/verification', { params: { state, q, skip, limit } })
+          .then(({ data }) => {
+            if (active) setResult(data);
+          })
+          .catch(() => {
+            if (active) {
+              setResult(null);
+              setError(true);
+            }
+          });
+      },
+      q ? 250 : 0,
+    );
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
+  }, [state, q, skip, limit, revision]);
+  const refresh = useCallback(() => setRevision((x) => x + 1), []);
+  return { result, error, refresh };
+}
+
+export function VerificationSummary() {
+  const { result, error } = useRoster('pending', '', 0, 1);
+  return (
+    <Link className="oda-summary" to="/admin/create-user?state=pending">
+      <Users size={21} />
+      <div>
+        <strong>Email verification</strong>
+        <div>
+          {result
+            ? result.pending + ' pending · ' + result.verified + ' verified'
+            : error
+              ? 'Open the account list to check status.'
+              : 'Checking accounts…'}
+        </div>
+      </div>
+      <span>Manage accounts →</span>
+    </Link>
+  );
+}
+
+function lastEmail(row) {
+  if (row.is_verified)
+    return row.verified_at
+      ? 'Verified ' + new Date(row.verified_at).toLocaleDateString()
+      : 'Verified';
+  if (row.expired) return 'Link expired';
+  return (
+    {
+      accepted: 'Accepted by email provider',
+      failed: 'Send failed',
+      queued: 'Queued',
+    }[row.delivery] || 'No delivery record'
+  );
+}
+export function AccountRoster({ revision, initialFilter = 'all' }) {
+  const [state, setState] = useState(initialFilter),
+    [q, setQuery] = useState(''),
+    [skip, setSkip] = useState(0);
+  const size = 12;
+  const { result, error, refresh } = useRoster(state, q.trim(), skip, size);
+  // A fresh account should be visible even if the previous filter excluded it.
+  const [seen, setSeen] = useState(revision);
+  useEffect(() => {
+    if (seen === revision) return;
+    setSeen(revision);
+    setState('pending');
+    setQuery('');
+    setSkip(0);
+    refresh();
+  }, [revision, seen, refresh]);
+  return (
+    <section className="oda-box oda-roster">
+      <div className="oda-heading">
+        <div>
+          <h2>Email verification</h2>
+          {result && (
+            <p>
+              {result.pending} pending · {result.verified} verified across all
+              accounts
+            </p>
+          )}
+        </div>
+        <button type="button" className="oda-text-btn" onClick={refresh}>
+          <RefreshCw size={15} /> Refresh
+        </button>
+      </div>
+      <div className="oda-filter">
+        <input
+          type="search"
+          placeholder="Search by name or email"
+          aria-label="Search accounts"
+          maxLength={120}
+          value={q}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSkip(0);
+          }}
+        />
+        <select
+          aria-label="Verification status"
+          value={state}
+          onChange={(e) => {
+            setState(e.target.value);
+            setSkip(0);
+          }}
+        >
+          <option value="all">All accounts</option>
+          <option value="pending">Pending</option>
+          <option value="verified">Verified</option>
+        </select>
+      </div>
+      {error ? (
+        <p role="alert" className="oda-error">
+          Unable to load accounts. Use Refresh to try again.
+        </p>
+      ) : !result ? (
+        <p>Loading accounts…</p>
+      ) : (
+        <>
+          <div className="oda-records">
+            {!result.items.length && <p>No matching accounts on this page.</p>}
+            {result.items.map((row) => (
+              <article
+                className="oda-record"
+                data-testid="verification-row"
+                key={row.id}
+              >
+                <div>
+                  <strong>{row.name}</strong>
+                  <span>{row.email}</span>
+                  <small>
+                    {row.role}
+                    {row.blocked ? ' · Blocked' : ''}
+                  </small>
+                </div>
+                <div>
+                  <VerificationStatus account={row} />
+                  <small
+                    className={row.delivery === 'failed' ? 'oda-error' : ''}
+                  >
+                    {lastEmail(row)}
+                  </small>
+                </div>
+                <AdminResend
+                  key={row.id + row.last_requested_at}
+                  account={row}
+                  onSent={refresh}
+                />
+              </article>
+            ))}
+          </div>
+          <div className="oda-heading">
+            <span>
+              {result.total} matching{' '}
+              {result.total === 1 ? 'account' : 'accounts'}
+            </span>
+            <div className="flex gap-4">
+              <button
+                className="oda-text-btn"
+                disabled={!skip}
+                onClick={() => setSkip(Math.max(0, skip - size))}
+              >
+                Previous
+              </button>
+              <button
+                className="oda-text-btn"
+                disabled={skip + size >= result.total}
+                onClick={() => setSkip(skip + size)}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
