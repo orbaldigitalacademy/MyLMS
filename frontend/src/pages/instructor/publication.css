@@ -1,0 +1,114 @@
+.oda-pub {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.oda-pub .os-header h2 {
+  margin: 5px 0 0;
+}
+.oda-pub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+}
+.oda-pub label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+.oda-pub select,
+.oda-pub textarea {
+  background: #fff;
+  color: #102b5b;
+  border: 1px solid #bbc9db;
+  border-radius: 8px;
+  padding: 10px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 500;
+}
+.oda-pub label.oda-pub-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  background: #f1f6fc;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.oda-pub-check input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: #07509a;
+  margin-top: 2px;
+}
+.oda-pub .oda-warning {
+  color: #713706;
+  background: #fff5e8;
+  padding: 14px;
+  border-radius: 9px;
+}
+.oda-refresh {
+  color: #07509a;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.oda-sample {
+  padding: 20px;
+  border: 1px solid #cfdbeb;
+  max-height: 60vh;
+  overflow: auto;
+  border-radius: 10px;
+}
+.oda-audit {
+  border-top: 1px solid #d9e1eb;
+  padding-top: 16px;
+}
+.oda-audit > summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.oda-audit > * + * {
+  margin-top: 14px;
+}
+.oda-audit > div {
+  font-size: 14px;
+}
+.oda-review-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid #d9e1eb;
+  padding-top: 14px;
+}
+.oda-review-row small {
+  display: block;
+  color: #536478;
+}
+.oda-review-row span {
+  color: #07509a;
+  font-weight: 600;
+  font-size: 14px;
+}
+.oda-review-row:hover strong {
+  text-decoration: underline;
+}
+@media (max-width: 580px) {
+  .oda-pub {
+    padding: 14px;
+  }
+  .oda-sample {
+    padding: 12px;
+  }
+  .oda-pub .os-primary {
+    font-size: 14px;
+  }
+}
