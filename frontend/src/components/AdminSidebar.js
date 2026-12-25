@@ -21,6 +21,7 @@ const AdminSidebar = () => {
   const links = [
     { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true },
     { to: '/admin/courses', icon: BookOpen, label: 'Courses' },
+    { to: '/admin/instructors', icon: Users, label: 'Instructors' },
     { to: '/admin/payments', icon: CreditCard, label: 'Payments' },
     { to: '/admin/students', icon: Users, label: 'Students' },
     { to: '/admin/alumni/manage', icon: GraduationCap, label: 'Alumni Management' },
