@@ -78,7 +78,7 @@ const Navbar = () => {
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem asChild>
                   <Link
-                    to={isAdmin ? '/admin' : '/dashboard'}
+                    to={isAdmin ? '/admin' : user?.role === 'instructor' ? '/instructor' : '/dashboard'}
                     className="flex items-center gap-2"
                   >
                     <LayoutDashboard className="w-4 h-4" />
@@ -142,7 +142,7 @@ const Navbar = () => {
               {isAuthenticated ? (
                 <>
                   <Link
-                    to={isAdmin ? '/admin' : '/dashboard'}
+                    to={isAdmin ? '/admin' : user?.role === 'instructor' ? '/instructor' : '/dashboard'}
                     onClick={() => setMobileMenuOpen(false)}
                     className="px-4 py-2 rounded-md text-muted-foreground hover:bg-muted flex items-center gap-2"
                   >
