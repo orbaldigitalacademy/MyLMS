@@ -14,6 +14,11 @@ export const studioAPI = {
   block: (id,blocked) => api.put('/admin/users/'+encodeURIComponent(id)+(blocked?'/block':'/unblock')),
   assign: (id,instructor_id) => api.put('/admin/courses/'+encodeURIComponent(id)+'/instructor',{instructor_id}),
   settings: () => api.get('/admin/ai-studio/settings'),
+  usage: () => api.get('/ai-courses/usage'),
+  generate: (id,revision) => api.post('/ai-courses/drafts/'+encodeURIComponent(id)+'/generate-outline',{revision}),
+  cancel: (id,revision) => api.post('/ai-courses/drafts/'+encodeURIComponent(id)+'/cancel-outline',{revision}),
+  outline: (id,revision,outline) => api.put('/ai-courses/drafts/'+encodeURIComponent(id)+'/outline',{revision,outline}),
+  approve: (id,revision) => api.post('/ai-courses/drafts/'+encodeURIComponent(id)+'/approve-outline',{revision}),
 };
 export const errorText = e => {
   const detail=e.response?.data?.detail;
