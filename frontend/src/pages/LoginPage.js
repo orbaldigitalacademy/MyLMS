@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { PublicResend, safeDestination } from '../components/VerificationControls';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -22,7 +21,9 @@ const LoginPage = () => {
 
   // Destination requested before login
   const requested = location.state?.from || new URLSearchParams(location.search).get('next');
-  const from = safeDestination(requested);
+  const from = typeof requested === 'string' && requested.startsWith('/') &&
+    !requested.startsWith('//') && !requested.includes('\\') &&
+    !/[\u0000-\u001f]/.test(requested) ? requested : '/dashboard';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -74,7 +75,7 @@ const LoginPage = () => {
     }
   };
 
-
+  // Keep your existing LoginPage JSX below
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
@@ -159,9 +160,6 @@ const LoginPage = () => {
                 )}
               </Button>
             </form>
-            <div className="mt-4">
-              <PublicResend email={email} onEmail={setEmail} next={from} />
-            </div>
 
             <div className="mt-6 text-center text-sm">
               <span className="text-muted-foreground">Don't have an account? </span>
