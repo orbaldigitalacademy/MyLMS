@@ -1,0 +1,28 @@
+.os-shell,.os-admin{min-height:100vh;background:#f5f7fb;color:#102b5b}
+.os-shell{display:grid;grid-template-columns:245px minmax(0,1fr)}
+.os-sidebar{background:#102b5b;color:white;display:flex;flex-direction:column;min-height:100vh;padding:24px 16px;gap:28px;position:sticky;top:0;height:100vh}
+.os-brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:16px}
+.os-brand small,.os-account small,.os-table small{display:block;font-weight:400;font-size:12px;opacity:.8;overflow-wrap:anywhere}
+.os-sidebar nav{display:grid;gap:6px}.os-sidebar nav a,.os-account button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:8px;color:#d5e2f6}
+.os-sidebar nav a.active,.os-sidebar nav a:hover{background:#07509a;color:white}
+.os-account{margin-top:auto;display:grid;gap:6px}.os-account button{padding-left:0}
+.os-main{max-width:1180px;width:100%;padding:36px;display:flex;flex-direction:column;gap:20px}
+.os-admin .os-main{margin-left:256px;width:calc(100% - 256px)}
+.os-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.os-header h1{font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.03em;margin:0}
+.os-main p{color:#51617b;margin:5px 0;line-height:1.5}.os-main h2{font-size:19px;font-weight:700;margin:0 0 12px}.os-main h3{font-size:16px;font-weight:650;margin:0}
+.os-card{background:white;border:1px solid #d9e1eb;border-radius:12px;padding:20px;box-shadow:0 2px 8px #102b5b09;min-width:0}
+.os-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.os-metrics strong{display:block;font-size:32px;margin-top:8px}
+.os-primary,.os-light,.os-actions button,.os-table button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border-radius:8px;font-weight:650;border:1px solid #cad5e3;cursor:pointer}
+.os-primary{background:#07509a;color:white;border-color:#07509a}.os-light{background:white;color:#102b5b;width:fit-content}
+.os-primary:disabled,.os-actions button:disabled,.os-table button:disabled{opacity:.5;cursor:not-allowed}
+.os-hero{background:#102b5b;color:white;border-radius:14px;padding:30px;display:grid;gap:10px}.os-hero p{color:#d8e5f7}.os-hero h2{font-size:27px;margin:0}
+.os-info,.os-error{border-radius:8px;padding:14px;display:flex;align-items:center;gap:10px;background:#e7effa;color:#173a69}.os-error{background:#ffeded;color:#a32020}
+.os-list{display:grid;gap:12px}.os-course{display:flex;gap:15px;align-items:center}.os-course div{flex:1;min-width:0}.os-course span{display:flex;align-items:center;gap:8px}
+.os-form fieldset{border:0;padding:0;margin:0;display:grid;gap:16px;min-width:0}.os-form label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.os-form h2{margin:8px 0 0}.os-form input:not([type=checkbox]):not([type=radio]),.os-form select,.os-form textarea{background:white;color:#102b5b;border:1px solid #bbc9db;border-radius:7px;padding:10px;width:100%;min-width:0}
+.os-fields,.os-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.os-source,.os-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.os-source label,.os-source span{border:1px solid #cad5e3;border-radius:8px;padding:12px}.os-source span{color:#667085;font-size:13px}
+.os-form .os-source label,.os-form .os-checks label,.os-form .os-inline{display:flex;align-items:center;gap:8px}
+.os-muted{color:#65758c;font-size:14px}.os-danger{color:#a32020;background:white}.os-scroll{overflow-x:auto}.os-table{width:100%;border-collapse:collapse;font-size:14px}.os-table th,.os-table td{text-align:left;border-bottom:1px solid #e1e6ee;padding:12px 8px}.os-table button{font-size:12px;padding:6px 8px}
+@media(max-width:800px){.os-shell{display:block}.os-sidebar{position:static;min-height:0;height:auto;gap:12px}.os-sidebar nav{display:flex;flex-wrap:wrap}.os-account{display:flex;flex-wrap:wrap;align-items:center}.os-main{padding:18px}.os-metrics{grid-template-columns:1fr}.os-admin>aside{position:static;width:100%;height:auto}.os-admin .os-main{margin-left:0;width:100%}.os-fields,.os-checks{grid-template-columns:1fr}}
