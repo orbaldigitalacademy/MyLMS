@@ -69,6 +69,7 @@ export const AuthProvider = ({ children }) => {
     logout,
     isAuthenticated: !!token,
     isAdmin: user?.role === 'admin',
+    isInstructor: user?.role === 'instructor',
     isStudent: user?.role === 'student'
   };
 
