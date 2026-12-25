@@ -59,6 +59,7 @@ import AdminAlumniManagement from './pages/admin/AdminAlumniManagement';
 
 
 import AdminInstructors from "./pages/admin/AdminInstructors";
+import OutlineWorkspace from "./pages/instructor/OutlineWorkspace";
 import {InstructorDashboard, InstructorCourses, DraftList, DraftEditor} from "./pages/instructor/InstructorStudio";
 
 // Protected Route Component
@@ -171,6 +172,7 @@ function AppRoutes() {
       <Route path="/instructor/courses" element={<ProtectedRoute instructorOnly><InstructorCourses /></ProtectedRoute>} />
       <Route path="/instructor/studio" element={<ProtectedRoute instructorOnly><DraftList /></ProtectedRoute>} />
       <Route path="/instructor/studio/new" element={<ProtectedRoute instructorOnly><DraftEditor /></ProtectedRoute>} />
+      <Route path="/instructor/studio/:id/outline" element={<ProtectedRoute instructorOnly><OutlineWorkspace /></ProtectedRoute>} />
       <Route path="/instructor/studio/:id" element={<ProtectedRoute instructorOnly><DraftEditor /></ProtectedRoute>} />
       <Route path="/admin/instructors" element={<ProtectedRoute adminOnly><AdminInstructors /></ProtectedRoute>} />
       {/* Admin Routes */}
