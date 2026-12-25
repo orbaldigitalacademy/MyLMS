@@ -1,6 +1,8 @@
 import api from './api';
 
 export const studioAPI = {
+  uploadMaterial: (id,revision,file) => {const form=new FormData();form.append('revision',String(revision));form.append('file',file);return api.post('/ai-courses/drafts/'+encodeURIComponent(id)+'/materials',form);},
+  removeMaterial: (id,revision,materialId) => api.delete('/ai-courses/drafts/'+encodeURIComponent(id)+'/materials/'+encodeURIComponent(materialId),{params:{revision}}),
   dashboard: () => api.get('/instructor/dashboard'),
   courses: () => api.get('/instructor/courses'),
   drafts: (skip=0) => api.get('/ai-courses/drafts', {params:{skip,limit:50}}),
