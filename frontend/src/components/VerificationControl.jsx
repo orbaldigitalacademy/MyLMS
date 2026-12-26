@@ -288,7 +288,11 @@ function lastEmail(row) {
     }[row.delivery] || 'No delivery record'
   );
 }
-export function AccountRoster({ revision, initialFilter = 'all' }) {
+export function AccountRoster({
+  revision,
+  initialFilter = 'all',
+  checkEmail = '',
+}) {
   const [state, setState] = useState(initialFilter),
     [q, setQuery] = useState(''),
     [skip, setSkip] = useState(0);
@@ -299,11 +303,16 @@ export function AccountRoster({ revision, initialFilter = 'all' }) {
   useEffect(() => {
     if (seen === revision) return;
     setSeen(revision);
-    setState('pending');
+    setState(checkEmail ? 'all' : 'pending');
     setQuery('');
     setSkip(0);
     refresh();
-  }, [revision, seen, refresh]);
+  }, [revision, seen, refresh, checkEmail]);
+  const listed =
+    checkEmail &&
+    result?.items?.find(
+      (row) => String(row.email || '').toLowerCase() === checkEmail,
+    );
   return (
     <section className="oda-box oda-roster">
       <div className="oda-heading">
@@ -320,6 +329,16 @@ export function AccountRoster({ revision, initialFilter = 'all' }) {
           <RefreshCw size={15} /> Refresh
         </button>
       </div>
+      {listed && (
+        <p role="status" className="oda-help">
+          An account for {listed.email} already exists.{' '}
+          {listed.blocked
+            ? 'This account is blocked.'
+            : listed.is_verified
+              ? 'The email address is verified.'
+              : 'Check the email status and resend the invitation if necessary.'}
+        </p>
+      )}
       <div className="oda-filter">
         <input
           type="search"
