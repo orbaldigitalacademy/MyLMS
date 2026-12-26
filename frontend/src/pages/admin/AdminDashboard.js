@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Clock3, Mail, RefreshCw, Users } from 'lucide-react';
-import api from '../services/api';
-import './verification.css';
+import api from '../../services/api';
+import '../../components/verification.css';
 
 export function safeDestination(value) {
   if (
