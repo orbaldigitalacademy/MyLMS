@@ -1,18 +1,61 @@
 import React, { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { MailPlus, ShieldCheck } from 'lucide-react';
 import AdminSidebar from '../../components/AdminSidebar';
-import { adminAPI } from '../../services/api';
+import api from '../../services/api';
 import { AccountRoster } from '../../components/VerificationControls';
 
 const blank = { name: '', email: '', role: 'student' };
 
+function creationProblem(response) {
+  if (!response) {
+    return 'No confirmation reached this browser. The account may already exist. Check the list below before trying again.';
+  }
+  const { status, data } = response;
+  if (status === 401)
+    return 'Your session expired. Sign in again as an administrator.';
+  if (status === 403)
+    return 'You need an active administrator account to create users.';
+  if (status === 422) {
+    const detail = data?.detail;
+    const message = Array.isArray(detail) ? detail[0]?.msg : detail;
+    return typeof message === 'string'
+      ? message
+      : 'Check the name, email address and role.';
+  }
+  if (status === 429)
+    return 'Too many requests. Wait a moment and check the account list.';
+  if (status === 400 && typeof data?.detail === 'string') return data.detail;
+  if (status === 409)
+    return 'An account detail is already in use. Search for the existing account below.';
+  const ref = /^[a-f0-9]{16}$/.test(data?.reference || '')
+    ? ' Reference ' + data.reference + '.'
+    : '';
+  return (
+    'Account creation is unconfirmed (HTTP ' +
+    status +
+    '). Check the list below before trying again.' +
+    ref
+  );
+}
+
 export default function CreateUser() {
+  // Older LMS builds also mount this page outside the protected routes.
+  const { loading, isAuthenticated, isAdmin } = useAuth();
+  if (loading) return <p role="status">Checking your account…</p>;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAdmin) return <Navigate to="/dashboard" replace />;
+  return <InviteUser />;
+}
+
+function InviteUser() {
   const [data, setData] = useState(blank),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [message, setMessage] = useState('');
   const [revision, setRevision] = useState(0);
+  const [checkEmail, setCheckEmail] = useState('');
   const [params] = useSearchParams();
   const field = (key) => ({
     value: data[key],
@@ -26,7 +69,7 @@ export default function CreateUser() {
     e.preventDefault();
     if (busy) return;
     const body = {
-      ...data,
+      role: data.role,
       name: data.name.trim(),
       email: data.email.trim().toLowerCase(),
     };
@@ -47,7 +90,17 @@ export default function CreateUser() {
     setMessage('');
     setBusy(true);
     try {
-      await adminAPI.createUser(body);
+      // Use the existing client and its administrator authentication headers.
+      // Never retry this write automatically if the response is missing.
+      const result = await api.post('/admin/users', body, { timeout: 45000 });
+      if (
+        result.status !== 201 ||
+        !result.data?.id ||
+        String(result.data.email || '').toLowerCase() !== body.email
+      ) {
+        throw new Error('Unexpected account confirmation');
+      }
+      setCheckEmail('');
       setMessage(
         'Account created for ' +
           body.email +
@@ -56,14 +109,13 @@ export default function CreateUser() {
       setData(blank);
       setRevision((n) => n + 1);
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(
-        typeof detail === 'string'
-          ? detail
-          : Array.isArray(detail)
-            ? detail[0]?.msg
-            : 'Unable to confirm creation. Check the account list before retrying.',
-      );
+      setError(creationProblem(err.response));
+      const code = err.response?.status;
+      if (!code || code >= 500 || [400, 409].includes(code)) {
+        // Refresh the most recent records once. Do not put the email in a URL automatically.
+        setCheckEmail(body.email);
+        setRevision((n) => n + 1);
+      }
     } finally {
       setBusy(false);
     }
@@ -133,6 +185,7 @@ export default function CreateUser() {
         </section>
         <AccountRoster
           revision={revision}
+          checkEmail={checkEmail}
           initialFilter={params.get('state') === 'pending' ? 'pending' : 'all'}
         />
       </main>
