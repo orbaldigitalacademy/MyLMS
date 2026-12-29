@@ -1,3 +1,4 @@
+import StudioAssessments from '../../components/StudioAssessments';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { LessonReading } from '../../components/StudioLearning';
@@ -308,6 +309,7 @@ const CoursePlayer = () => {
                 </p>
               </div>
             )}
+            {course.studio_managed&&<StudioAssessments key={courseId} courseId={courseId} completed={completedLessons}/>}
           </div>
 
           {/* Lesson List */}
