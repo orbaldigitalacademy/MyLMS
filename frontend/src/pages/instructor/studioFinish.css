@@ -1,0 +1,188 @@
+.os-progress,
+.os-finish,
+.os-finish .os-prompt,
+.os-finish form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.os-progress {
+  background: #fff;
+  border: 1px solid #dae4ef;
+  border-radius: 14px;
+  padding: 18px 22px;
+  gap: 12px;
+}
+.os-progress > div,
+.os-progress nav,
+.os-types {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.os-progress > div > span,
+.os-badge {
+  font-size: 13px;
+  text-transform: capitalize;
+  border-radius: 24px;
+  padding: 5px 12px;
+  color: #075763;
+  background: #e5f6f3;
+  font-weight: 650;
+}
+.os-progress progress {
+  border: 0;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  background: #e8eff7;
+  border-radius: 6px;
+  accent-color: #087367;
+}
+.os-progress progress::-webkit-progress-bar {
+  background: #e8eff7;
+}
+.os-progress progress::-webkit-progress-value {
+  background: #087367;
+}
+.os-progress nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1 1 auto;
+  border: 1px solid #dbe4f0;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 8px;
+  padding: 11px;
+}
+.os-progress nav button span {
+  background: #e9f0f8;
+  color: #183e71;
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  line-height: 21px;
+  font-size: 12px;
+}
+.os-progress nav button[aria-current] {
+  background: #102b5b;
+  color: white;
+  border-color: #102b5b;
+}
+.os-progress nav button[aria-current] span {
+  background: #ffaf78;
+  color: #102b5b;
+}
+.os-progress button:disabled,
+.os-finish button:disabled,
+.os-finish fieldset:disabled button {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.os-finish h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.os-finish summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 13px 0;
+  color: #123665;
+}
+.os-finish details {
+  border-top: 1px solid #dae3f1;
+  padding: 6px 0;
+  min-width: 0;
+}
+.os-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 14px;
+}
+.os-finish .os-types {
+  justify-content: flex-start;
+  gap: 12px 18px;
+}
+.os-finish .os-types label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.os-types input {
+  width: 17px;
+  height: 17px;
+  accent-color: #07509a;
+}
+.os-finish .os-prompt,
+.os-finish fieldset.os-prompt {
+  border: 1px solid #d9e1eb;
+  border-left: 4px solid #8ba9d7;
+  padding: 18px;
+  background: #f8fafc;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.os-finish .os-prompt blockquote {
+  padding: 16px;
+  border-radius: 6px;
+  background: white;
+  white-space: pre-wrap;
+}
+.os-main .os-finish label,
+.os-main .os-finish input,
+.os-main .os-finish select,
+.os-main .os-finish textarea,
+.os-main .os-finish form {
+  max-width: 100%;
+  min-width: 0;
+}
+.os-finish .os-actions {
+  flex-wrap: wrap;
+}
+.os-finish .os-actions .os-primary,
+.os-next .os-primary {
+  background: #07509a;
+  color: #fff;
+}
+.os-finish button:not(:disabled):hover,
+.os-progress button:not(:disabled):hover {
+  box-shadow: 0 0 0 2px #8ba9d7;
+}
+.os-finish textarea {
+  font-weight: 400;
+  line-height: 1.55;
+}
+.os-next {
+  align-self: flex-end;
+}
+@media (max-width: 640px) {
+  .os-progress {
+    padding: 14px;
+  }
+  .os-progress nav button {
+    font-size: 13px;
+    padding: 8px;
+    flex-basis: 42%;
+  }
+  .os-finish .os-prompt,
+  .os-finish fieldset.os-prompt {
+    padding: 12px;
+  }
+  .os-finish .os-actions button {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .os-main .os-finish {
+    padding: 16px;
+  }
+  .os-main {
+    min-width: 0;
+  }
+}
