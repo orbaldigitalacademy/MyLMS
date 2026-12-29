@@ -328,9 +328,9 @@ export const quizzesAPI = {
   getOne: (quizId) =>
     api.get(`/quizzes/${quizId}`),
 
-  submit: (quizId, answers) =>
+  submit: (quizId, answers, sessionId) =>
     api.post(`/quizzes/${quizId}/submit`, {
-      answers
+      session_id:sessionId, answers
     }),
   
   getMyAttempts: (quizId) =>
