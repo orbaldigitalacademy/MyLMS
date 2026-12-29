@@ -506,11 +506,12 @@ const AdminQuiz = () => {
 
   const courseTitle = (id) => courses.find((c) => c.id === id)?.title || 'Unknown course';
 
-  const insightTotal = attempts.length;
-  const insightPassed = attempts.filter((a) => a.passed).length;
+  const graded = attempts.filter(a=>a.grading_status!=="pending");
+  const insightTotal = graded.length;
+  const insightPassed = graded.filter((a) => a.passed).length;
   const insightPassRate = insightTotal ? Math.round((insightPassed / insightTotal) * 100) : 0;
   const insightAvg = insightTotal
-    ? Math.round(attempts.reduce((s, a) => s + (a.score || 0), 0) / insightTotal)
+    ? Math.round(graded.reduce((s, a) => s + (a.score || 0), 0) / insightTotal)
     : 0;
 
   if (loading) {
@@ -628,7 +629,7 @@ const AdminQuiz = () => {
                         <SelectValue placeholder="Select course" />
                       </SelectTrigger>
                       <SelectContent>
-                        {courses.map((c) => (
+                        {courses.filter(c=>!c.studio_managed).map((c) => (
                           <SelectItem key={c.id} value={c.id}>
                             {c.title}
                           </SelectItem>
@@ -939,6 +940,7 @@ const AdminQuiz = () => {
                       )}
 
                       <div className="flex items-center gap-1">
+                        {quiz.studio_managed ? <Link className="text-blue-800 underline text-sm" to="/instructor/studio">Manage in Studio</Link> : <>
                         <Switch
                           checked={quiz.is_published}
                           onCheckedChange={() => togglePublish(quiz)}
@@ -971,7 +973,7 @@ const AdminQuiz = () => {
                         >
                           <Settings2 className="w-4 h-4" />
                         </Button>
-                        <Button
+                        </>}<Button
                           variant="ghost"
                           size="icon"
                           onClick={() => openInsights(quiz)}
@@ -979,7 +981,7 @@ const AdminQuiz = () => {
                         >
                           <BarChart3 className="w-4 h-4" />
                         </Button>
-                        <Button
+                        {!quiz.studio_managed&&<><Button
                           variant="ghost"
                           size="icon"
                           onClick={() => openEdit(quiz)}
@@ -995,7 +997,7 @@ const AdminQuiz = () => {
                           data-testid={`delete-quiz-${quiz.id}`}
                         >
                           <Trash2 className="w-4 h-4" />
-                        </Button>
+                        </Button></>}
                       </div>
                     </div>
                   </div>
@@ -1199,7 +1201,7 @@ const AdminQuiz = () => {
                     <p className="text-2xl font-bold text-secondary" data-testid="insights-total">
                       {insightTotal}
                     </p>
-                    <p className="text-xs text-muted-foreground">Attempts</p>
+                    <p className="text-xs text-muted-foreground">Graded attempts</p>
                   </div>
                   <div className="p-3 rounded-lg bg-muted/40 text-center">
                     <p className="text-2xl font-bold text-green-600" data-testid="insights-passrate">
@@ -1214,7 +1216,7 @@ const AdminQuiz = () => {
                     <p className="text-xs text-muted-foreground">Avg Score</p>
                   </div>
                 </div>
-                {insightTotal > 0 ? (
+                {attempts.length > 0 ? (
                   <div className="border rounded-lg divide-y">
                     {attempts.map((a) => (
                       <div
@@ -1224,9 +1226,9 @@ const AdminQuiz = () => {
                         <span className="font-mono text-xs text-muted-foreground truncate max-w-[150px]">
                           {a.user_id}
                         </span>
-                        <span className="font-medium">{a.score}%</span>
+                        <span className="font-medium">{a.grading_status==="pending"?"—":a.score+"%"}</span>
                         <Badge variant={a.passed ? 'default' : 'secondary'}>
-                          {a.passed ? 'Passed' : 'Failed'}
+                          {a.grading_status==='pending'?'Awaiting marking':a.passed ? 'Passed' : 'Failed'}
                         </Badge>
                         <span className="text-xs text-muted-foreground">
                           {new Date(a.submitted_at).toLocaleDateString()}
