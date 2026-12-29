@@ -87,10 +87,6 @@ const StudentDashboard = () => {
                 error: null,
               };
     
-              console.log(
-                `Successfully loaded ${quizzes.length} assessments for course ${courseId}`,
-                quizzes
-              );
             } catch (error) {
               console.error(
                 `Assessment API failed for course ${courseId}`,
@@ -794,8 +790,13 @@ const StudentDashboard = () => {
 
                               </div>
 
+                              {assessmentData.quizzes.some(q=>q.studio_managed)&&(
+                                <Link className="inline-block mt-3 font-medium underline text-[#07509a]" to={`/dashboard/learn/${enrollment.course_id}#assessments`}>
+                                   View assessments, attempts and feedback
+                                </Link>
+                              )}
                               {/* LESSON QUIZ */}
-                              {assessment &&
+                              {assessment && !assessment.studio_managed &&
                                 assessment.quiz_type ===
                                   "lesson" && (
                                   <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-background border rounded-md p-3">
@@ -834,7 +835,7 @@ const StudentDashboard = () => {
                                 )}
 
                               {/* FINAL TEST */}
-                              {completed &&
+                              {completed && !assessmentData.finalTests[0]?.studio_managed &&
                                 assessmentData.finalTests
                                   .length > 0 && (
                                   <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-background border rounded-md p-3">
@@ -894,7 +895,7 @@ const StudentDashboard = () => {
                                 )}
 
                               {/* COURSE COMPLETED BUT NO FINAL TEST */}
-                              {completed &&
+                              {completed && !assessmentData.finalTests[0]?.studio_managed &&
                                 assessmentData.finalTests.length ===
                                   0 && (
                                   <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
