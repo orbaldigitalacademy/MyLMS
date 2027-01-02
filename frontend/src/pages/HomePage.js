@@ -1,3 +1,4 @@
+import { Face } from "../components/StoryElements";
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet";
@@ -214,16 +215,7 @@ const HomePage = () => {
                   >
                     {/* Student Info */}
                     <div className="flex items-center gap-4 mb-4">
-                      <img
-                        src={t.avatar_url || "/default-avatar.png"}
-                        alt={t.user_name || "Student"}
-                        className="w-14 h-14 rounded-full object-cover border-2 border-emerald-500"
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.src = "/default-avatar.png";
-                        }}
-                      />
-      
+                      <Face story={t} />
                       <div>
                         <h4 className="font-semibold text-lg">
                           {t.user_name || "Anonymous Student"}
