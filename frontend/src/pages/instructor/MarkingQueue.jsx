@@ -1,3 +1,4 @@
+import { MathText, MathField } from '../../components/AssessmentMath';
 import React, { useEffect, useState, useCallback } from 'react';
 import api from '../../services/api';
 import { errorText } from '../../services/studioApi';
@@ -16,7 +17,8 @@ function Mark({ row, submit, busy }) {
   return (
     <details>
       <summary>
-        {row.title} · {new Date(row.submitted_at).toLocaleString()}
+        <MathText value={row.title} /> ·{' '}
+        {new Date(row.submitted_at).toLocaleString()}
       </summary>
       <form
         onSubmit={(e) => {
@@ -37,10 +39,14 @@ function Mark({ row, submit, busy }) {
           {row.questions.map((q, i) => (
             <article className="os-prompt" key={q.id}>
               <h3>
-                {i + 1}. {q.question}
+                {i + 1}. <MathText value={q.question} />
               </h3>
-              <p>Rubric · {q.rubric}</p>
-              <blockquote>{q.answer || 'No response'}</blockquote>
+              <p>
+                Rubric · <MathText value={q.rubric} />
+              </p>
+              <blockquote>
+                <MathText value={q.answer || 'No response'} />
+              </blockquote>
               <label>
                 Marks out of {q.points}
                 <input
@@ -54,17 +60,15 @@ function Mark({ row, submit, busy }) {
               </label>
             </article>
           ))}
-          <label>
-            Feedback to student
-            <textarea
-              required
-              minLength={2}
-              maxLength={2000}
-              rows={4}
-              value={feedback}
-              onChange={(e) => comment(e.target.value)}
-            />
-          </label>
+          <MathField
+            label="Feedback to student"
+            required
+            minLength={2}
+            maxLength={2000}
+            rows={4}
+            value={feedback}
+            onChange={comment}
+          />
           <strong>
             {row.automatic_points} automatic{' '}
             {row.automatic_points === 1 ? 'point' : 'points'} ·{' '}
