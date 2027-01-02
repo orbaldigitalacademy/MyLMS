@@ -1,0 +1,276 @@
+/* Keep literal text and math isolated from site-wide heading/preflight styles. */
+.oda-math {
+  font: inherit;
+  color: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-transform: none;
+}
+.oda-formula {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  text-align: left;
+  padding: 0.2em 0.12em;
+  scrollbar-width: thin;
+}
+.oda-formula .katex {
+  font-size: 1.09em;
+  text-align: initial;
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+.oda-formula .katex * {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.oda-formula .katex svg {
+  display: block;
+  max-width: none;
+}
+.oda-formula.oda-formula-block {
+  display: block;
+  margin: 0.32rem 0;
+  padding: 0.4rem 0;
+  font-size: 1.08em;
+}
+.oda-formula .katex-display {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+.oda-formula .katex-display > .katex {
+  text-align: center;
+}
+.oda-formula[data-invalid] {
+  white-space: pre-wrap;
+  font:
+    0.94em ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
+}
+.oda-math-field,
+.oda-math-preview,
+.oda-math-label,
+.oda-equation-tools,
+.oda-worked,
+.oda-worked article {
+  min-width: 0;
+}
+.oda-math-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.36rem;
+  width: 100%;
+}
+.oda-math-label,
+.oda-equation-tools > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.oda-math-label {
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.oda-math-label:empty {
+  display: none;
+}
+.oda-math-label label {
+  flex: 1 1 auto;
+}
+.oda-math-field input,
+.oda-math-field textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #bbc9db;
+  padding: 0.58rem 0.7rem;
+  border-radius: 0.46rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  background: white;
+  color: #102b5b;
+}
+.oda-math-field textarea {
+  resize: vertical;
+}
+.oda-math-field button.oda-equation-toggle,
+.oda-math-field .oda-equation-tools button,
+.oda-math-field .oda-equation-tools select,
+.oda-worked button {
+  padding: 0.33rem 0.65rem;
+  color: #07509a;
+  background: #fff;
+  border: 1px solid #c5d7e9;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  font-weight: 600;
+  height: auto;
+  width: auto;
+  min-height: 30px;
+  max-width: 100%;
+}
+.oda-math-field .oda-equation-tools select {
+  flex: 1 1 150px;
+  min-width: 0;
+  padding: 0.33rem 0.45rem;
+}
+.oda-math-field button.oda-equation-toggle {
+  margin-left: auto;
+  background: #eef5fc;
+  border-color: transparent;
+}
+.oda-math-field button.oda-equation-toggle[aria-expanded='true'] {
+  background: #07509a;
+  color: white;
+}
+.oda-equation-toggle > span {
+  font:
+    italic bold 1.02em Georgia,
+    serif;
+  margin-right: 0.25rem;
+}
+.oda-equation-tools,
+.oda-math-preview {
+  box-sizing: border-box;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.5rem;
+  background: #f0f5fb;
+  color: #183960;
+  overflow-wrap: anywhere;
+}
+.oda-equation-tools small {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.oda-math-preview {
+  background: #fff;
+  border: 1px solid #dbe5f0;
+  border-left: 3px solid #087367;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+.oda-math-preview > small {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #087367;
+  margin-bottom: 0.15rem;
+}
+.oda-math-warning {
+  display: none;
+}
+.oda-math-preview:has([data-invalid]) .oda-math-warning {
+  display: block;
+  font-size: 0.8rem;
+  color: #903510;
+  margin-top: 0.3rem;
+}
+.oda-math-preview [data-invalid] {
+  background: #fff3e6;
+  color: #8c2d0d;
+}
+.oda-math-field :focus-visible,
+.oda-worked :focus-visible {
+  outline: 2px solid #07509a;
+  outline-offset: 2px;
+}
+.oda-math-field button:disabled,
+.oda-worked button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.oda-worked {
+  font-size: 0.93rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #102b5b;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.oda-worked summary {
+  cursor: pointer;
+  font-size: 0.91rem;
+  font-weight: 600;
+  color: #07509a;
+  padding: 0.4rem 0;
+}
+.oda-worked article {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #dae4ef;
+}
+.oda-worked article:last-child {
+  border: 0;
+}
+.oda-worked article .oda-solution {
+  margin-top: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.4rem;
+  background: #f0f7f7;
+  color: #124943;
+}
+.oda-worked .oda-release-choice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0.9rem 0;
+}
+.oda-worked .oda-release-choice input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  accent-color: #07509a;
+  margin-top: 0.16rem;
+}
+.oda-worked button.oda-share {
+  background: #07509a;
+  color: #fff;
+}
+.oda-worked button {
+  margin: 0.25rem 0.5rem 0.25rem 0;
+}
+.oda-worked .oda-release-note {
+  padding: 0.65rem;
+  border-radius: 0.4rem;
+  background: #f3f7fb;
+  margin-bottom: 0.65rem;
+}
+.oda-worked [role='alert'] {
+  color: #9e2a11;
+}
+.oda-bank-grid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.oda-bank-summary {
+  border-top: 1px solid #d9e1eb;
+  margin-top: 1rem;
+  padding-top: 0.35rem;
+}
+@media (max-width: 600px) {
+  .oda-math-field input,
+  .oda-math-field textarea {
+    font-size: 16px;
+  }
+  .oda-math-field button.oda-equation-toggle,
+  .oda-math-field .oda-equation-tools button,
+  .oda-worked button {
+    min-height: 36px;
+  }
+}
