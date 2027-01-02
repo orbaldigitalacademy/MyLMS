@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { 
   LayoutDashboard, 
+  UserRound,
   BookOpen, 
   CreditCard,
   LogOut,
@@ -15,6 +16,7 @@ const StudentSidebar = ({ onNavigate }) => {
 
   const links = [
     { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', exact: true },
+    { to: '/profile', icon: UserRound, label: 'My Profile', exact: true },
     { to: '/dashboard/courses', icon: BookOpen, label: 'My Courses' },
     { to: '/dashboard/payments', icon: CreditCard, label: 'Payments' },
   ];
