@@ -1,7 +1,7 @@
-import { MathText } from '../../components/AssessmentMath';
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import StudentSidebar from "../../components/StudentSidebar";
+import StudentAvatar from "../../components/StudentAvatar";
 import {
   Card,
   CardContent,
@@ -514,20 +514,27 @@ const StudentDashboard = () => {
         {/* ===================================================
             HEADER
         ==================================================== */}
-        <div className="mb-6 sm:mb-8">
-
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-secondary">
-            Welcome back,{" "}
-            {user?.full_name?.split(" ")[0] ||
-              user?.name?.split(" ")[0] ||
-              "Student"}
-            !
-          </h1>
-
-          <p className="text-sm sm:text-base text-muted-foreground mt-1">
-            Continue your learning journey
-          </p>
-
+        <div className="mb-6 flex items-center gap-3 sm:mb-8 sm:gap-5">
+          <Link
+            to="/profile"
+            aria-label="Open My Profile"
+            title="My Profile"
+            className="shrink-0 rounded-full ring-2 ring-white shadow-sm hover:ring-blue-300 focus-visible:outline-blue-700"
+          >
+            <StudentAvatar user={user} className="h-14 w-14 text-lg sm:h-16 sm:w-16 sm:text-xl" />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="break-words font-serif text-2xl sm:text-3xl font-bold text-secondary">
+              Welcome back,{" "}
+              {user?.full_name?.trim().split(/\s+/)[0] ||
+                user?.name?.trim().split(/\s+/)[0] ||
+                "Student"}
+              !
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground mt-1">
+              Continue your learning journey
+            </p>
+          </div>
         </div>
 
 
@@ -809,7 +816,7 @@ const StudentDashboard = () => {
                                       <div>
 
                                         <p className="font-medium text-sm">
-                                          <MathText value={assessment.title} />
+                                          {assessment.title}
                                         </p>
 
                                         <p className="text-xs text-muted-foreground">
@@ -848,7 +855,11 @@ const StudentDashboard = () => {
                                       <div>
 
                                         <p className="font-medium text-sm">
-                                          <MathText value={assessmentData.finalTests[0].title} />
+                                          {
+                                            assessmentData
+                                              .finalTests[0]
+                                              .title
+                                          }
                                         </p>
 
                                         <p className="text-xs text-muted-foreground">
