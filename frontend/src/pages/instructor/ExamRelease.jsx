@@ -1,3 +1,5 @@
+import { MathText } from '../../components/AssessmentMath';
+import { ExplanationSettings } from '../../components/WorkedExplanations';
 import React, { useState, useEffect, useCallback } from 'react';
 import { ShieldCheck, ListChecks } from 'lucide-react';
 import api from '../../services/api';
@@ -22,7 +24,9 @@ function Published({ record, base, enabled, run, busy }) {
   return (
     <article className="os-prompt">
       <div className="os-header">
-        <h3>{record.title}</h3>
+        <h3>
+          <MathText value={record.title} />
+        </h3>
         <span className="os-badge">{paused ? 'Paused' : 'Released'}</span>
       </div>
       <p>
@@ -73,6 +77,7 @@ function Published({ record, base, enabled, run, busy }) {
           </p>
         ))}
       </details>
+      <ExplanationSettings quizId={record.quiz_id} />
     </article>
   );
 }
@@ -251,8 +256,12 @@ export default function ExamRelease({ draft, course, independent }) {
             </div>
             {preview && (
               <div className="os-prompt">
-                <h3>{preview.title}</h3>
-                <p>{preview.instructions}</p>
+                <h3>
+                  <MathText value={preview.title} />
+                </h3>
+                <p>
+                  <MathText value={preview.instructions} />
+                </p>
                 <p>
                   {preview.questions.length}{' '}
                   {preview.questions.length === 1 ? 'question' : 'questions'} ·{' '}
@@ -264,11 +273,13 @@ export default function ExamRelease({ draft, course, independent }) {
                 {preview.questions.map((q, i) => (
                   <article key={i}>
                     <strong>
-                      {i + 1}. {q.question} ({q.points}{' '}
+                      {i + 1}. <MathText value={q.question} /> ({q.points}{' '}
                       {q.points === 1 ? 'point' : 'points'})
                     </strong>
                     {q.options.map((o, j) => (
-                      <p key={j}>{o}</p>
+                      <p key={j}>
+                        {j + 1}. <MathText value={o} />
+                      </p>
                     ))}
                   </article>
                 ))}
