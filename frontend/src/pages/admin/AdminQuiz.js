@@ -1,3 +1,5 @@
+import { MathText, MathField } from '../../components/AssessmentMath';
+import { ExplanationSettings } from '../../components/WorkedExplanations';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import AdminSidebar from '../../components/AdminSidebar';
@@ -5,7 +7,6 @@ import { Button } from '../../components/ui/button';
 import { Card, CardContent } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Textarea } from '../../components/ui/textarea';
 import { Switch } from '../../components/ui/switch';
 import { Badge } from '../../components/ui/badge';
 import {
@@ -49,6 +50,7 @@ const emptyMcqQuestion = () => ({
   id: genId(),
   type: 'mcq',
   question: '',
+  explanation: '',
   options: ['', ''],
   correctIndex: 0,
 });
@@ -57,6 +59,7 @@ const trueFalseQuestion = () => ({
   id: genId(),
   type: 'truefalse',
   question: '',
+  explanation: '',
   options: ['True', 'False'],
   correctIndex: 0,
 });
@@ -65,6 +68,7 @@ const shortQuestion = () => ({
   id: genId(),
   type: 'short',
   question: '',
+  explanation: '',
   correctText: '',
 });
 
@@ -258,6 +262,7 @@ const AdminQuiz = () => {
       } else {
         const cleaned = q.options.map((o) => o.trim());
         if (cleaned.some((o) => !o)) return `Question ${i + 1}: options cannot be empty`;
+        if (new Set(cleaned).size !== cleaned.length) return `Question ${i + 1} has duplicate options.`;
         if (cleaned.length < 2) return `Question ${i + 1}: needs at least 2 options`;
         if (q.correctIndex == null || !cleaned[q.correctIndex])
           return `Question ${i + 1}: select a correct answer`;
@@ -289,6 +294,7 @@ const AdminQuiz = () => {
           return {
             id: q.id,
             question: q.question.trim(),
+            explanation: q.explanation || '',
             question_type: 'short',
             options: [],
             correct_answer: q.correctText.trim(),
@@ -299,6 +305,7 @@ const AdminQuiz = () => {
           id: q.id,
           question: q.question.trim(),
           question_type: q.type,
+          explanation: q.explanation || '',
           options,
           correct_answer: options[q.correctIndex],
         };
@@ -517,8 +524,8 @@ const AdminQuiz = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <AdminSidebar />
-        <main className="ml-64 p-8 flex items-center justify-center">
+        <div className="hidden md:block"><AdminSidebar /></div>
+        <main className="md:ml-64 p-4 md:p-8 flex items-center justify-center">
           <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent" />
         </main>
       </div>
@@ -527,9 +534,9 @@ const AdminQuiz = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <AdminSidebar />
+      <div className="hidden md:block"><AdminSidebar /></div>
 
-      <main className="ml-64 p-8" data-testid="admin-quiz">
+      <main className="md:ml-64 p-4 md:p-8" data-testid="admin-quiz">
         <Link
           to="/admin/courses"
           className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6 transition-colors"
@@ -538,7 +545,7 @@ const AdminQuiz = () => {
           Back to Courses
         </Link>
 
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-8">
           <div>
             <h1 className="font-serif text-3xl font-bold text-secondary">Quizzes</h1>
             <p className="text-muted-foreground mt-1">
@@ -560,41 +567,20 @@ const AdminQuiz = () => {
               </Button>
             </DialogTrigger>
 
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto grid-cols-1">
               <DialogHeader>
                 <DialogTitle className="font-serif">Create New Quiz</DialogTitle>
               </DialogHeader>
 
-              <form onSubmit={handleSubmit} className="space-y-5 mt-4">
-                {/* Title */}
-                <div className="space-y-2">
-                  <Label htmlFor="title">Quiz Title</Label>
-                  <Input
-                    id="title"
-                    value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    placeholder="e.g., HTML Basics Quiz"
-                    data-testid="quiz-title-input"
-                  />
-                </div>
-
-                {/* Description */}
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) =>
-                      setFormData({ ...formData, description: e.target.value })
-                    }
-                    placeholder="Short description of this quiz"
-                    rows={2}
-                    data-testid="quiz-desc-input"
-                  />
-                </div>
-
+              <form onSubmit={handleSubmit} className="min-w-0 space-y-5 mt-4">
+                <MathField id="title" label="Quiz title" single value={formData.title}
+                  onChange={title => setFormData({...formData, title})}
+                  placeholder="e.g., Introduction to probability" data-testid="quiz-title-input"/>
+                <MathField id="description" label="Description" value={formData.description}
+                  onChange={description => setFormData({...formData, description})}
+                  placeholder="Student instructions" data-testid="quiz-desc-input"/>
                 {/* Quiz type + Course */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Quiz Type</Label>
                     <Select
@@ -673,7 +659,7 @@ const AdminQuiz = () => {
                 )}
 
                 {/* Passing score + Max attempts */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="passing_score">Passing Score (%)</Label>
                     <Input
@@ -723,9 +709,9 @@ const AdminQuiz = () => {
 
                 {/* Questions builder */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap gap-2 items-center justify-between">
                     <Label className="text-base">Questions</Label>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Button
                         type="button"
                         variant="outline"
@@ -765,7 +751,7 @@ const AdminQuiz = () => {
                       className="border rounded-lg p-4 space-y-3 bg-muted/20"
                       data-testid={`question-block-${qIndex}`}
                     >
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
                         <span className="text-sm font-semibold text-secondary">
                           Question {qIndex + 1}
                           <Badge variant="secondary" className="ml-2">
@@ -803,24 +789,14 @@ const AdminQuiz = () => {
                         </div>
                       </div>
 
-                      <Input
-                        value={q.question}
-                        onChange={(e) => updateQuestion(q.id, { question: e.target.value })}
-                        placeholder="Enter the question"
-                        data-testid={`question-text-${qIndex}`}
-                      />
-
+                      <MathField label="Question text" rows={3} value={q.question}
+                        onChange={question => updateQuestion(q.id, {question})}
+                        placeholder="Enter the question" data-testid={`question-text-${qIndex}`}/>
                       {q.type === 'short' ? (
                         <div className="space-y-2">
-                          <Label className="text-xs text-muted-foreground">
-                            Correct answer (matched case-insensitively)
-                          </Label>
-                          <Input
-                            value={q.correctText || ''}
-                            onChange={(e) => updateQuestion(q.id, { correctText: e.target.value })}
-                            placeholder="Expected answer"
-                            data-testid={`short-answer-${qIndex}`}
-                          />
+                          <MathField label="Correct answer (case insensitive)" value={q.correctText || ''}
+                            onChange={correctText => updateQuestion(q.id,{correctText})}
+                            placeholder="Expected answer" data-testid={`short-answer-${qIndex}`}/>
                         </div>
                       ) : (
                         <div className="space-y-2">
@@ -831,19 +807,18 @@ const AdminQuiz = () => {
                             <div key={oIndex} className="flex items-center gap-2">
                               <input
                                 type="radio"
+                                aria-label={`Mark option ${oIndex+1} correct`}
                                 name={`correct-${q.id}`}
                                 checked={q.correctIndex === oIndex}
                                 onChange={() => updateQuestion(q.id, { correctIndex: oIndex })}
                                 className="w-4 h-4 accent-primary cursor-pointer"
                                 data-testid={`correct-${qIndex}-${oIndex}`}
                               />
-                              <Input
-                                value={opt}
-                                onChange={(e) => updateOption(q.id, oIndex, e.target.value)}
+                              <MathField value={opt} label={`Option ${oIndex + 1}`}
+                                onChange={value => updateOption(q.id, oIndex, value)}
                                 placeholder={`Option ${oIndex + 1}`}
-                                disabled={q.type === 'truefalse'}
-                                data-testid={`option-${qIndex}-${oIndex}`}
-                              />
+                                disabled={q.type === 'truefalse'} rows={1}
+                                data-testid={`option-${qIndex}-${oIndex}`} />
                               {q.type === 'mcq' && q.options.length > 2 && (
                                 <Button
                                   type="button"
@@ -871,6 +846,10 @@ const AdminQuiz = () => {
                           )}
                         </div>
                       )}
+                      <MathField value={q.explanation || ''} label="Worked explanation (optional)" rows={3}
+                        maxLength={4000} data-testid={`explanation-${qIndex}`}
+                        onChange={explanation => updateQuestion(q.id,{explanation})} />
+                      <small>Private until an administrator enables sharing after the last graded attempt.</small>
                     </div>
                   ))}
                 </div>
@@ -903,7 +882,7 @@ const AdminQuiz = () => {
                 {quizzes.map((quiz) => (
                   <div
                     key={quiz.id}
-                    className="flex items-center gap-4 p-4 hover:bg-muted/30 transition-colors"
+                    className="flex flex-wrap items-start gap-4 p-4 hover:bg-muted/30 transition-colors"
                     data-testid={`quiz-row-${quiz.id}`}
                   >
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
@@ -914,9 +893,9 @@ const AdminQuiz = () => {
                       )}
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-medium text-secondary truncate">{quiz.title}</h3>
+                    <div className="flex-1 min-w-0 basis-64">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-medium text-secondary min-w-0"><MathText value={quiz.title} /></h3>
                         <Badge variant={quiz.quiz_type === 'final' ? 'default' : 'secondary'}>
                           {quiz.quiz_type === 'final' ? 'Final Test' : 'Lesson Quiz'}
                         </Badge>
@@ -927,7 +906,7 @@ const AdminQuiz = () => {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       {quiz.is_published ? (
                         <span className="inline-flex items-center gap-1 text-xs text-green-600 bg-green-100 px-2 py-1 rounded">
                           <CheckCircle2 className="w-3 h-3" />
@@ -1000,6 +979,7 @@ const AdminQuiz = () => {
                         </Button></>}
                       </div>
                     </div>
+                    <div className="w-full min-w-0"><ExplanationSettings quizId={quiz.id} /></div>
                   </div>
                 ))}
               </div>
@@ -1032,7 +1012,7 @@ const AdminQuiz = () => {
             ) : (
               <form onSubmit={saveExamSettings} className="space-y-5 pt-3">
                 <p className="text-sm text-muted-foreground">
-                  {examSettingsQuiz?.title} — Question bank: {examSettingsQuiz?.questions?.length || 0}
+                  <MathText value={examSettingsQuiz?.title} /> — Question bank: {examSettingsQuiz?.questions?.length || 0}
                 </p>
                 <div className="space-y-2">
                   <Label htmlFor="questions_per_attempt">Questions each student must answer</Label>
@@ -1110,26 +1090,11 @@ const AdminQuiz = () => {
               <DialogTitle className="font-serif">Edit Quiz</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleEditSubmit} className="space-y-4 mt-4">
-              <div className="space-y-2">
-                <Label htmlFor="edit-title">Title</Label>
-                <Input
-                  id="edit-title"
-                  value={editForm.title}
-                  onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                  data-testid="edit-quiz-title-input"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-desc">Description</Label>
-                <Textarea
-                  id="edit-desc"
-                  rows={2}
-                  value={editForm.description}
-                  onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                  data-testid="edit-quiz-desc-input"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
+              <MathField label="Title" id="edit-title" value={editForm.title} single
+                onChange={title=>setEditForm({...editForm,title})} data-testid="edit-quiz-title-input"/>
+              <MathField label="Description" id="edit-desc" value={editForm.description}
+                onChange={description=>setEditForm({...editForm,description})} data-testid="edit-quiz-desc-input"/>
+              <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="edit-score">Passing Score (%)</Label>
                   <Input
@@ -1187,7 +1152,7 @@ const AdminQuiz = () => {
           <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="font-serif">
-                Attempt Insights{insightsQuiz ? ` · ${insightsQuiz.title}` : ''}
+                Attempt Insights{insightsQuiz && <> · <MathText value={insightsQuiz.title}/></>}
               </DialogTitle>
             </DialogHeader>
             {loadingAttempts ? (
