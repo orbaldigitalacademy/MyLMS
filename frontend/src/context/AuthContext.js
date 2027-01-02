@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
 const AuthContext = createContext(null);
@@ -60,6 +60,14 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Only update the current account's photo. Keep contact details out of auth state.
+  const updateProfilePhoto = useCallback((id, avatarUrl) => {
+    setUser(current => {
+      if (!current || current.id !== id || current.avatar_url === avatarUrl) return current;
+      return { ...current, avatar_url: avatarUrl };
+    });
+  }, []);
+
   const value = {
     user,
     token,
@@ -67,6 +75,7 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
+    updateProfilePhoto,
     isAuthenticated: !!token,
     isAdmin: user?.role === 'admin',
     isInstructor: user?.role === 'instructor',
