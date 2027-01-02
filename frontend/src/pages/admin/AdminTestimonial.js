@@ -1,146 +1,148 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import api from "../../services/api";
+import {
+  StoryCard,
+  Choose,
+  Problem,
+  explain,
+} from "../../components/StoryElements";
 
-const AdminTestimonial = () => {
-  const [testimonials, setTestimonials] = useState([]);
-  const [filter, setFilter] = useState("pending");
-  const [loading, setLoading] = useState(false);
-
-  const token = localStorage.getItem("token");
-
-  const headers = useMemo(
-    () => ({
-      Authorization: `Bearer ${token}`,
-    }),
-    [token]
-  );
-
-  const fetchTestimonials = useCallback(async () => {
-    try {
-      setLoading(true);
-
-      const res = await api.get(
-        `/admin/testimonials?status=${filter}`,
-        { headers }
-      );
-
-      setTestimonials(res.data);
-    } catch (error) {
-      console.error("Error fetching testimonials:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, [filter, headers]);
-
-  useEffect(() => {
-    fetchTestimonials();
-  }, [fetchTestimonials]);
-
-  const approveTestimonial = async (id) => {
-    try {
-      await api.put(`/admin/testimonials/${id}/approve`, {}, { headers });
-      fetchTestimonials();
-    } catch (error) {
-      console.error("Approve failed:", error);
-    }
-  };
-
-  const rejectTestimonial = async (id) => {
-    try {
-      await api.put(`/admin/testimonials/${id}/reject`, {}, { headers });
-      fetchTestimonials();
-    } catch (error) {
-      console.error("Reject failed:", error);
-    }
-  };
-
-  const renderStars = (rating) => "⭐".repeat(rating);
-
-  return (
-    <div className="p-6">
-      <h2 className="text-2xl font-bold mb-4">
-        Testimonial Management
-      </h2>
-
-      {/* Filter */}
-      <div className="mb-6">
-        <select
-          className="border p-2 rounded"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="">All</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
-      </div>
-
-      {loading && <p>Loading testimonials...</p>}
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {testimonials.map((t) => (
-          <div
-            key={t.id}
-            className="bg-white shadow-lg rounded-xl p-4 border"
-          >
-            <div className="mb-2">
-              <h3 className="font-semibold">{t.user_name}</h3>
-              <p className="text-sm text-gray-500">{t.user_email}</p>
-            </div>
-
-            <div className="text-yellow-500 mb-2">
-              {renderStars(t.rating)}
-            </div>
-
-            {t.content && (
-              <p className="text-gray-700 mb-3">{t.content}</p>
-            )}
-
-            {t.video_url && (
-              <video
-                src={t.video_url}
-                controls
-                className="w-full rounded mb-3"
-              />
-            )}
-
-            <div className="mb-3">
-              <span
-                className={`px-2 py-1 text-xs rounded ${
-                  t.status === "approved"
-                    ? "bg-green-200 text-green-800"
-                    : t.status === "rejected"
-                    ? "bg-red-200 text-red-800"
-                    : "bg-yellow-200 text-yellow-800"
-                }`}
-              >
-                {t.status}
-              </span>
-            </div>
-
-            {t.status === "pending" && (
-              <div className="flex gap-2">
-                <button
-                  className="bg-green-600 text-white px-3 py-1 rounded"
-                  onClick={() => approveTestimonial(t.id)}
-                >
-                  Approve
-                </button>
-
-                <button
-                  className="bg-red-600 text-white px-3 py-1 rounded"
-                  onClick={() => rejectTestimonial(t.id)}
-                >
-                  Reject
-                </button>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+const labels = {
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
+  withdrawn: "Withdrawn",
 };
 
-export default AdminTestimonial;
+export default function AdminTestimonial() {
+  const [filter, show] = useState("pending");
+  const [rows, set] = useState([]);
+  const [busy, lock] = useState(true);
+  const [error, fail] = useState(""),
+    [message, notice] = useState("");
+  const load = useCallback(async () => {
+    lock(true);
+    fail("");
+    try {
+      set(
+        (
+          await api.get("/testimonials/admin", {
+            params: { status: filter || undefined },
+          })
+        ).data,
+      );
+    } catch (e) {
+      fail(explain(e));
+      set([]);
+    } finally {
+      lock(false);
+    }
+  }, [filter]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  const update = async (story, changes) => {
+    if (busy) return;
+    lock(true);
+    notice("");
+    fail("");
+    try {
+      await api.patch("/testimonials/" + encodeURIComponent(story.id), {
+        revision: story.revision,
+        ...changes,
+      });
+      notice("Review saved.");
+      await load();
+    } catch (e) {
+      lock(false);
+      fail(explain(e));
+    }
+  };
+  return (
+    <main className="oda-admin-stories">
+      <div className="oda-wrap">
+        <div className="oda-admin-top">
+          <a href="/admin">Admin dashboard</a>
+          <a href="/testimonials">View public stories</a>
+        </div>
+        <h1>Review testimonials</h1>
+        <div className="oda-admin-top">
+          <span>
+            Check public names, photos and linked videos before approval.
+          </span>
+          <Choose
+            label="Filter testimonials"
+            value={filter}
+            change={(s) => {
+              show(s);
+              notice("");
+              set([]);
+            }}
+            disabled={busy}
+            options={[["", "All stories"], ...Object.entries(labels)]}
+          />
+        </div>
+        {error && <Problem text={error} retry={load} />}
+        <p role="status">{busy ? "Loading…" : message}</p>
+        {!busy && !error && !rows.length && (
+          <div className="oda-state">No stories in this view.</div>
+        )}
+        <div className="oda-grid">
+          {rows.map((s) => (
+            <StoryCard key={s.id} story={s} full>
+              <div className="oda-note">
+                {labels[s.status]} ·{" "}
+                {new Date(s.created_at).toLocaleDateString("en-GB")}
+                {s.is_featured ? " · Featured" : ""}
+              </div>
+              {s.status !== "withdrawn" && (
+                <div className="oda-actions">
+                  {s.status !== "approved" && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className="oda-primary"
+                      onClick={() => update(s, { status: "approved" })}
+                    >
+                      Approve
+                    </button>
+                  )}
+                  {s.status === "approved" && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className="oda-primary"
+                      onClick={() => update(s, { is_featured: !s.is_featured })}
+                    >
+                      {s.is_featured ? "Remove feature" : "Feature story"}
+                    </button>
+                  )}
+                  {s.status === "approved" && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className="oda-subtle"
+                      onClick={() => update(s, { status: "pending" })}
+                    >
+                      Unpublish
+                    </button>
+                  )}
+                  {s.status === "pending" && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className="oda-subtle"
+                      onClick={() => update(s, { status: "rejected" })}
+                    >
+                      Reject
+                    </button>
+                  )}
+                </div>
+              )}
+            </StoryCard>
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
