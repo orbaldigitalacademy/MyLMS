@@ -1,3 +1,5 @@
+import { MathText, MathField } from '../../components/AssessmentMath';
+import { WorkedExplanations } from '../../components/WorkedExplanations';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { quizzesAPI } from '../../services/api';
@@ -294,8 +296,15 @@ const QuizPage = () => {
               >
                 {result?.passed ? 'Assessment Passed' : 'Assessment Failed'}
               </p>
-              {result?.feedback && <p>{result.feedback}</p>}
+              {result?.feedback && (
+                <p>
+                  <MathText value={result.feedback} />
+                </p>
+              )}
             </>
+          )}
+          {result?.grading_status !== 'pending' && result?.score != null && (
+            <WorkedExplanations quizId={quizId} />
           )}
           {result?.timed_out && (
             <p>Time expired. Your saved answers were submitted.</p>
@@ -334,8 +343,10 @@ const QuizPage = () => {
       <div className="max-w-3xl mx-auto bg-white rounded-xl shadow p-6">
         <div className="sticky top-0 z-10 bg-white border-b pb-4 mb-6">
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold">{quiz?.title}</h1>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold">
+                <MathText value={quiz?.title} />
+              </h1>
               <p className="text-gray-600 text-sm">
                 {answered} of {questions.length} answered
               </p>
@@ -358,13 +369,15 @@ const QuizPage = () => {
             </div>
           </div>
         </div>
-        {quiz?.studio_managed && (
-          <p className="mb-4 whitespace-pre-wrap">{quiz.description}</p>
+        {quiz?.description && (
+          <p className="mb-4 whitespace-pre-wrap">
+            <MathText value={quiz.description} />
+          </p>
         )}
         {questions.map((question, index) => (
           <section key={question.id} className="mb-6 p-4 border rounded-lg">
             <h3 className="font-semibold mb-3">
-              {index + 1}. {question.question}{' '}
+              {index + 1}. <MathText value={question.question} />{' '}
               {question.points && (
                 <span className="font-normal text-sm">
                   ({question.points}{' '}
@@ -375,11 +388,12 @@ const QuizPage = () => {
             {['short', 'essay', 'practical'].includes(
               question.question_type,
             ) ? (
-              <textarea
+              <MathField
+                student
                 value={answers[question.id] || ''}
-                onChange={(e) => saveAnswer(question.id, e.target.value)}
+                onChange={(value) => saveAnswer(question.id, value)}
                 disabled={disabled}
-                className="w-full border rounded p-3"
+                className="w-full"
                 placeholder="Type your answer"
                 aria-label={'Answer ' + (index + 1)}
                 maxLength={10000}
@@ -396,7 +410,7 @@ const QuizPage = () => {
                     aria-pressed={answers[question.id] === option}
                     className={`block w-full text-left p-3 border rounded disabled:opacity-70 ${answers[question.id] === option ? 'bg-blue-100 border-blue-500' : 'hover:bg-gray-50'}`}
                   >
-                    {option}
+                    <MathText value={option} />
                   </button>
                 ))}
               </div>
