@@ -1,3 +1,9 @@
+import {
+  MathField,
+  MathText,
+  MathPreview,
+} from '../../components/AssessmentMath';
+import { containsMath } from '../../components/assessmentMathTokens';
 import React, { useState } from 'react';
 import api from '../../services/api';
 import useAutosave from './useAutosave';
@@ -117,24 +123,23 @@ export default function AssessmentPanel({ draft, exec, disabled, onEditing }) {
           {item ? 'Edit assessment' : 'Write ' + kinds[kind].toLowerCase()}
         </h2>
         <fieldset disabled={locked}>
-          <label>
-            Assessment title
-            <input
-              value={content.title}
-              maxLength={200}
-              onChange={(e) => set({ ...content, title: e.target.value })}
-            />
-          </label>
-          <label>
-            Student instructions
-            <textarea
-              value={content.instructions}
-              maxLength={3000}
-              onChange={(e) =>
-                set({ ...content, instructions: e.target.value })
-              }
-            />
-          </label>
+          <MathField
+            label="Assessment title"
+            value={content.title}
+            single
+            maxLength={200}
+            onChange={(title) => set({ ...content, title })}
+          />
+          <MathField
+            label="Student instructions"
+            value={content.instructions}
+            maxLength={3000}
+            onChange={(instructions) => set({ ...content, instructions })}
+          />
+          <p className="text-sm">
+            Use Equation to insert a formula. Short answers use text matching.
+            Choose Essay for solutions that need mathematical judgement.
+          </p>
           {content.questions.map((q, i) => (
             <fieldset className="os-prompt" key={i}>
               <div className="os-header">
@@ -185,36 +190,35 @@ export default function AssessmentPanel({ draft, exec, disabled, onEditing }) {
                   />
                 </label>
               </div>
-              <label>
-                Question text
-                <textarea
-                  maxLength={3000}
-                  value={q.question}
-                  onChange={(e) => patch(i, { question: e.target.value })}
-                />
-              </label>
+              <MathField
+                label="Question text"
+                value={q.question}
+                rows={3}
+                maxLength={3000}
+                onChange={(question) => patch(i, { question })}
+              />
               {q.question_type === 'mcq' && (
                 <>
                   <div className="os-columns">
                     {q.options.map((o, j) => (
-                      <label key={j}>
-                        Option {j + 1}
-                        <input
-                          maxLength={1000}
-                          value={o}
-                          onChange={(e) =>
-                            patch(i, {
-                              options: q.options.map((a, b) =>
-                                j === b ? e.target.value : a,
-                              ),
-                              correct_answer:
-                                o && q.correct_answer === o
-                                  ? e.target.value
-                                  : q.correct_answer,
-                            })
-                          }
-                        />
-                      </label>
+                      <MathField
+                        key={j}
+                        label={'Option ' + (j + 1)}
+                        value={o}
+                        rows={2}
+                        maxLength={1000}
+                        onChange={(value) =>
+                          patch(i, {
+                            options: q.options.map((a, b) =>
+                              j === b ? value : a,
+                            ),
+                            correct_answer:
+                              o && q.correct_answer === o
+                                ? value
+                                : q.correct_answer,
+                          })
+                        }
+                      />
                     ))}
                   </div>
                   <div className="os-actions">
@@ -238,50 +242,59 @@ export default function AssessmentPanel({ draft, exec, disabled, onEditing }) {
                   </div>
                 </>
               )}
-              <label>
-                {q.options.length
-                  ? 'Correct answer'
-                  : q.question_type === 'short'
-                    ? 'Exact answer (case insensitive)'
-                    : 'Sample answer for the marker'}
-                {q.options.length ? (
-                  <select
+              {q.options.length ? (
+                <div className="oda-bank-grid">
+                  <label>
+                    Correct answer
+                    <select
+                      value={q.correct_answer}
+                      onChange={(e) =>
+                        patch(i, { correct_answer: e.target.value })
+                      }
+                    >
+                      <option value="">Choose an answer</option>
+                      {q.options.map(
+                        (o, j) =>
+                          o && (
+                            <option key={j} value={o}>
+                              {containsMath(o) ? 'Option ' + (j + 1) : o}
+                            </option>
+                          ),
+                      )}
+                    </select>
+                  </label>
+                  <MathPreview
                     value={q.correct_answer}
-                    onChange={(e) =>
-                      patch(i, { correct_answer: e.target.value })
-                    }
-                  >
-                    <option value="">Choose an answer</option>
-                    {q.options.map((o, j) => o && <option key={j}>{o}</option>)}
-                  </select>
-                ) : (
-                  <textarea
-                    maxLength={4000}
-                    value={q.correct_answer}
-                    onChange={(e) =>
-                      patch(i, { correct_answer: e.target.value })
-                    }
+                    label="Selected answer"
                   />
-                )}
-              </label>
-              <label>
-                Explanation
-                <textarea
+                </div>
+              ) : (
+                <MathField
+                  label={
+                    q.question_type === 'short'
+                      ? 'Exact answer (case insensitive)'
+                      : 'Sample answer for the marker'
+                  }
+                  value={q.correct_answer}
                   maxLength={4000}
-                  value={q.explanation}
-                  onChange={(e) => patch(i, { explanation: e.target.value })}
+                  onChange={(correct_answer) => patch(i, { correct_answer })}
                 />
-              </label>
+              )}
+              <MathField
+                label="Explanation"
+                value={q.explanation}
+                rows={3}
+                maxLength={4000}
+                onChange={(explanation) => patch(i, { explanation })}
+              />
               {(['practical', 'essay'].includes(q.question_type) ||
                 q.rubric) && (
-                <label>
-                  Marking rubric
-                  <textarea
-                    maxLength={4000}
-                    value={q.rubric}
-                    onChange={(e) => patch(i, { rubric: e.target.value })}
-                  />
-                </label>
+                <MathField
+                  label="Marking rubric"
+                  value={q.rubric}
+                  maxLength={4000}
+                  onChange={(rubric) => patch(i, { rubric })}
+                />
               )}
             </fieldset>
           ))}
@@ -458,14 +471,16 @@ export default function AssessmentPanel({ draft, exec, disabled, onEditing }) {
       {entries.map((a) => (
         <details key={a.id}>
           <summary>
-            {a.assessment.title} ·{' '}
+            <MathText value={a.assessment.title} /> ·{' '}
             {a.stale
               ? 'Lessons changed'
               : a.reviewed
                 ? 'Reviewed'
                 : 'Review required'}
           </summary>
-          <p>{a.assessment.instructions}</p>
+          <p>
+            <MathText value={a.assessment.instructions} />
+          </p>
           {a.stale && (
             <div className="os-info">
               Review the lessons in this assessment. If their content or order
@@ -475,17 +490,27 @@ export default function AssessmentPanel({ draft, exec, disabled, onEditing }) {
           {a.assessment.questions.map((q, i) => (
             <article className="os-prompt" key={i}>
               <strong>
-                {i + 1}. {q.question} ({q.points}{' '}
+                {i + 1}. <MathText value={q.question} /> ({q.points}{' '}
                 {q.points === 1 ? 'point' : 'points'})
               </strong>
               <ul>
                 {q.options.map((o, j) => (
-                  <li key={j}>{o}</li>
+                  <li key={j}>
+                    {j + 1}. <MathText value={o} />
+                  </li>
                 ))}
               </ul>
-              <p>Answer · {q.correct_answer}</p>
-              <p>Explanation · {q.explanation}</p>
-              {q.rubric && <p>Rubric · {q.rubric}</p>}
+              <p>
+                Answer · <MathText value={q.correct_answer} />
+              </p>
+              <p>
+                Explanation · <MathText value={q.explanation} />
+              </p>
+              {q.rubric && (
+                <p>
+                  Rubric · <MathText value={q.rubric} />
+                </p>
+              )}
             </article>
           ))}
           <div className="os-actions">
