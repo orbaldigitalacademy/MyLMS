@@ -1,3 +1,5 @@
+import { MathText } from '../components/AssessmentMath';
+import { WorkedExplanations } from './WorkedExplanations';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { quizzesAPI } from '../services/api';
@@ -83,7 +85,9 @@ export default function StudioAssessments({ courseId, completed }) {
               {x.kind === 'final' ? 'Final examination' : x.kind}
               {passed ? ' · Passed' : ''}
             </p>
-            <h3 className="font-semibold">{x.title}</h3>
+            <h3 className="font-semibold">
+              <MathText value={x.title} />
+            </h3>
             <p className="text-sm">
               {x.duration_minutes} minutes · Pass at {x.passing_score}% ·{' '}
               {x.attempts_remaining}{' '}
@@ -98,10 +102,18 @@ export default function StudioAssessments({ courseId, completed }) {
                     '% · ' +
                     (a.passed ? 'Passed' : 'Below pass mark')}
                 {a.feedback && (
-                  <p className="whitespace-pre-wrap mt-1">{a.feedback}</p>
+                  <p className="whitespace-pre-wrap mt-1">
+                    <MathText value={a.feedback} />
+                  </p>
                 )}
               </div>
             ))}
+            {!pending &&
+              !x.in_progress &&
+              !x.attempts_remaining &&
+              x.attempts.length > 0 && (
+                <WorkedExplanations quizId={x.id} refresh={refresh} />
+              )}
             {reason ? (
               <p className="text-sm font-medium">{reason}</p>
             ) : (
