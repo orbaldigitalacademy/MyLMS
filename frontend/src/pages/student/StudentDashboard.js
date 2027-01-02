@@ -1,3 +1,4 @@
+import { MathText } from '../../components/AssessmentMath';
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import StudentSidebar from "../../components/StudentSidebar";
@@ -808,7 +809,7 @@ const StudentDashboard = () => {
                                       <div>
 
                                         <p className="font-medium text-sm">
-                                          {assessment.title}
+                                          <MathText value={assessment.title} />
                                         </p>
 
                                         <p className="text-xs text-muted-foreground">
@@ -847,11 +848,7 @@ const StudentDashboard = () => {
                                       <div>
 
                                         <p className="font-medium text-sm">
-                                          {
-                                            assessmentData
-                                              .finalTests[0]
-                                              .title
-                                          }
+                                          <MathText value={assessmentData.finalTests[0].title} />
                                         </p>
 
                                         <p className="text-xs text-muted-foreground">
