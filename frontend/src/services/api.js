@@ -281,10 +281,7 @@ export const adminAPI = {
 export const profileAPI = {
   getMe: () => api.get("/profile/me"),
 
-  updateMe: (data) =>
-    api.put("/profile/me", null, {
-      params: data,
-    }),
+  updateMe: (data) => api.put("/profile/me", data),
 
   uploadAvatar: (formData) =>
     api.post("/profile/avatar", formData, {
