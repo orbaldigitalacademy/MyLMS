@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import StudentAvatar from './StudentAvatar';
 import { 
   LayoutDashboard, 
   UserRound,
@@ -69,6 +70,7 @@ const StudentSidebar = ({ onNavigate }) => {
               key={link.to}
               to={link.to}
               onClick={handleNavClick}
+              aria-current={active ? 'page' : undefined}
               data-testid={`student-nav-${link.label.toLowerCase().replace(' ', '-')}`}
               className={`flex items-center gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-md transition-colors text-sm sm:text-base ${
                 active
@@ -98,10 +100,18 @@ const StudentSidebar = ({ onNavigate }) => {
 
       {/* User & Logout */}
       <div className="p-3 sm:p-4 border-t border-white/10">
-        <div className="mb-3 px-2 sm:px-4 min-w-0">
-          <p className="text-sm font-medium truncate">{user?.full_name}</p>
-          <p className="text-xs text-white/60 truncate">{user?.email}</p>
-        </div>
+        <Link
+          to="/profile"
+          aria-label="View my profile"
+          onClick={handleNavClick}
+          className="mb-2 flex items-center gap-3 rounded-md p-2 hover:bg-white/10 focus-visible:outline-white"
+        >
+          <StudentAvatar user={user} className="h-10 w-10 text-sm" />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{user?.name || user?.full_name || 'Student'}</span>
+            <span className="block truncate text-xs text-white/70">{user?.email}</span>
+          </span>
+        </Link>
         <button
           onClick={() => {
             handleNavClick();
